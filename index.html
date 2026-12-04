@@ -15,7 +15,7 @@ header h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
 header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
 header:after{content:"🌴";position:absolute;right:12px;top:4px;font-size:2.6rem;opacity:.35}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:7px 1px 6px;font-size:10px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:52px;font-family:inherit}
+nav button{flex:1;min-width:0;border:0;background:none;padding:7px 0 6px;font-size:9.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:52px;font-family:inherit}
 nav button span{font-size:1.35rem;line-height:1}
 nav button.on{color:var(--teal-d);font-weight:700;background:#e6f7f3;box-shadow:inset 0 3px 0 var(--teal)}
 main{max-width:1100px;margin:0 auto;padding:14px 12px}
@@ -129,12 +129,30 @@ tfoot td{font-weight:800;background:#fbf5e6}
 .gf .row{margin-top:8px}
 .gf .row select{width:auto;flex:0 0 150px}
 .gf .row input{width:auto;flex:1;min-width:90px}
+.rks{display:grid;gap:10px;grid-template-columns:1fr;margin-bottom:14px}
+.rk{border-radius:14px;padding:12px;border:1px solid var(--line);background:#fff}
+.rk .big{font-size:1.15rem;font-weight:800;color:var(--navy)}
+.rk.hot{border-left:6px solid var(--coral)}.rk.slow{border-left:6px solid #3b82c4}.rk.buy{border-left:6px solid var(--palm)}
+.pas{display:grid;gap:10px;grid-template-columns:1fr;margin-bottom:14px}
+.pa{border:1px solid var(--line);border-left:6px solid #c8c0b0;border-radius:14px;padding:12px;background:#fff}
+.pa.t-bad{border-left-color:var(--red);background:#fdeeee}.pa.t-mid{border-left-color:#e0a800;background:#fff8e1}.pa.t-ok{border-left-color:var(--palm);background:#e8f8ef}
+.pa .h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.pa .ord{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fff;border:1px dashed var(--teal);font-size:.95rem}
+.pa svg{width:100%;max-width:240px;height:auto;display:block;margin:4px 0}
+.wk th:first-child,.wk td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--line)}
+.wk th:first-child{background:#e6f7f3}
+.formula{font-family:ui-monospace,Consolas,monospace;background:#f3efe3;border-radius:10px;padding:10px;overflow-x:auto;font-size:.88rem;white-space:pre-wrap;margin:8px 0}
+.expl p{margin:6px 0}
+.ordtxt{width:100%;min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem;border:2px solid var(--line);border-radius:12px;padding:10px;background:#fff}
+
 .sdays{display:grid;gap:8px;grid-template-columns:1fr}
 .sd{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
 .sd .t{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
 
 @media(min-width:760px){
  .goals{grid-template-columns:1fr 1fr}
+ .rks{grid-template-columns:repeat(3,1fr)}
+ .pas{grid-template-columns:1fr 1fr}
  .sdays{grid-template-columns:1fr 1fr}
  body{padding-bottom:0;padding-top:0}
  nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--line);justify-content:center;gap:4px;padding:0 10px}
@@ -193,17 +211,22 @@ function defaults(){return{v:1,seq:{sale:0,buy:0},
   {id:'p_costenita',name:'Costeñita',unitType:'canasta',perPack:30,packCost:0,price:2500,minStock:30,stock:0},
   {id:'p_coronita',name:'Coronita',unitType:'canasta',perPack:30,packCost:0,price:3500,minStock:30,stock:0},
   {id:'p_lata',name:'Cerveza en lata',unitType:'unidad',perPack:1,packCost:0,price:3000,minStock:12,stock:0},
-  {id:'p_gatorade',name:'Gatorade',unitType:'unidad',perPack:1,packCost:0,price:3000,minStock:12,stock:0}],
+  {id:'p_gatorade',name:'Gatorade',unitType:'unidad',perPack:1,packCost:0,price:3000,minStock:12,stock:0},
+  {id:'p_agua',name:'Botella de agua',unitType:'unidad',perPack:1,packCost:0,price:2000,minStock:12,stock:0}],
  tables:[1,2,3,4,5].map(n=>({id:'m'+n,name:'Mesa '+n,account:null})),
- bar:null,purchases:[],sales:[],adjusts:[],settings:{allowNoStock:false,goals:{salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}}}}}
+ flags:{agua2000:true},bar:null,purchases:[],sales:[],adjusts:[],settings:{allowNoStock:false,order:{lead:1,service:0.95,weeks:6},goals:{salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}}}}}
 function migrate(d){const b=defaults();d=d||{};
  ['products','tables','purchases','sales','adjusts'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=b[k]});
  d.seq=Object.assign({sale:0,buy:0},d.seq||{});d.settings=Object.assign({allowNoStock:false},d.settings||{});
  d.settings.goals=Object.assign({salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}},d.settings.goals||{});
  if(!d.settings.goals.products||typeof d.settings.goals.products!=='object'||Array.isArray(d.settings.goals.products))d.settings.goals.products={};
+ d.settings.order=Object.assign({lead:1,service:0.95,weeks:6},d.settings.order||{});
+ d.flags=d.flags||{};
+ if(!d.flags.agua2000){if(!d.products.some(p=>p.id==='p_agua'||/^botella de agua/i.test(String(p.name||''))))d.products.push({id:'p_agua',name:'Botella de agua',unitType:'unidad',perPack:1,packCost:0,price:2000,minStock:12,stock:0});d.flags.agua2000=true}
  if(d.bar===undefined)d.bar=null;d.v=1;return d}
 function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){if(memStore)return migrate(JSON.parse(memStore))}return defaults()}
 let data=load();
+try{if(localStorage.getItem(KEY))save()}catch(e){}
 function save(){const s=JSON.stringify(data);try{localStorage.setItem(KEY,s)}catch(e){memStore=s}}
 
 /* ===== Cálculos de producto ===== */
@@ -293,6 +316,61 @@ function turnoverInfo(a,b,g){let from=a,to=b;const today=dayKey(new Date());
  if(from==='0000-00-00'){const ks=data.sales.filter(s=>!s.voided).map(s=>dayKey(s.date)).sort();from=ks[0]||today}
  if(to==='9999-99-99')to=today;const days=Math.max(1,spanDays(from,to)),inv=invValue();
  return{days,inv,rot:inv>0?g.cost/inv:null,dstock:inv>0&&g.cost>0?inv/(g.cost/days):null}}
+
+/* ===== Alertas y pedido (modelo probabilístico, mediciones cada 7 días) ===== */
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y}
+function Phi(z){return 0.5*(1+erf(z/Math.SQRT2))}
+function poisCdf(k,l){if(k<0)return 0;if(l<=0)return 1;if(l>400)return Phi((k+0.5-l)/Math.sqrt(l));if(k>l+12*Math.sqrt(l)+60)return 1;let term=Math.exp(-l),sum=term;for(let i=1;i<=k;i++){term*=l/i;sum+=term}return Math.min(1,sum)}
+const ZV={'0.9':1.282,'0.95':1.645,'0.99':2.326};
+function ordCfg(){const o=Object.assign({lead:1,service:0.95,weeks:6},(data.settings&&data.settings.order)||{});o.lead=Math.max(0,Math.min(14,+o.lead||0));o.weeks=Math.max(4,Math.min(8,+o.weeks||6));if(!ZV[String(o.service)])o.service=0.95;return o}
+const wkLabel=w=>w.from.slice(8)+'/'+w.from.slice(5,7)+'–'+w.to.slice(8)+'/'+w.to.slice(5,7);
+function weeklyModel(){
+ const cfg=ordCfg(),N=cfg.weeks,t=new Date(),today=dayKey(t);
+ const ks=data.sales.filter(s=>!s.voided).map(s=>dayKey(s.date)).sort(),first=ks[0]||null;
+ const span=first?spanDays(first,today):0,nFull=Math.min(N,Math.floor(span/7));
+ const wins=[];for(let k=0;k<N;k++){const end=addDays(t,-7*k),start=addDays(end,-6);wins.push({k,from:dayKey(start),to:dayKey(end),ok:k<nFull})}
+ const dem={};data.products.forEach(p=>{dem[p.id]=Array(N).fill(0)});
+ data.sales.filter(s=>!s.voided).forEach(s=>{const dk=dayKey(s.date);const w=wins.find(w=>dk>=w.from&&dk<=w.to);if(!w)return;s.items.forEach(i=>{if(dem[i.pid])dem[i.pid][w.k]+=i.qty})});
+ const T=(cfg.lead+7)/7,z=ZV[String(cfg.service)];
+ const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ const rows=data.products.map(p=>{
+  const d=dem[p.id],arr=d.slice(0,nFull),stock=Math.max(0,p.stock);
+  const r={p,weeks:d,arr,n:nFull,stock,T,z,nodata:false,prelim:false,mu:0,sigma:0,sdObs:null,model:'—',P:null,need:0,packs:0,units:0,cost:null,trend:null,days:null,cover:null,over:false,tl:'na',why:''};
+  if(!first){r.nodata=true;return r}
+  if(nFull>=2){const mu=mean(arr),sd=Math.sqrt(arr.reduce((s,x)=>s+(x-mu)*(x-mu),0)/(arr.length-1));r.mu=mu;r.sdObs=sd;
+   const disp=mu>0?sd*sd/mu:null;
+   if(mu===0){r.model='Poisson';r.why='Sin ventas en las semanas medidas.'}
+   else if(nFull<4){r.model='Poisson';r.why='Hay pocas semanas ('+nFull+'): se usa Poisson.'}
+   else if(disp>=0.8&&disp<=1.25){r.model='Poisson';r.why='La varianza ('+fqty(sd*sd)+') es parecida a la media ('+fqty(mu)+'): se usa Poisson.'}
+   else{r.model='Normal';r.why='Varianza/media = '+fqty(disp)+': se usa la curva normal con μ y σ medidas.'}
+   r.sigma=r.model==='Poisson'?Math.sqrt(mu):sd}
+  else{const total=d.reduce((s,x)=>s+x,0);r.prelim=true;r.mu=total/Math.max(1,span)*7;r.model='Poisson';r.sigma=Math.sqrt(r.mu);r.why='Datos insuficientes (menos de 2 semanas completas): estimado preliminar con Poisson sobre lo que hay.'}
+  r.P=r.model==='Poisson'?poisCdf(Math.floor(stock),r.mu):(r.sigma>0?Phi((stock-r.mu)/r.sigma):(stock>=r.mu?1:0));
+  r.need=Math.max(0,r.mu*T+z*r.sigma*Math.sqrt(T)-stock);
+  if(r.need>1e-9){const pk=Math.max(1,p.perPack||1);r.packs=pk>1?Math.ceil((r.need-1e-9)/pk):Math.ceil(r.need-1e-9);r.units=r.packs*pk;r.cost=hasCost(p)?r.packs*p.packCost:null}
+  if(nFull>=2){const prev=arr.slice(1),avg=mean(prev),a0=arr[0];
+   if(avg===0)r.trend={kind:a0>0?'nuevo':'estable',delta:null};
+   else{const dl=(a0-avg)/avg;r.trend={kind:Math.abs(dl)<0.15?'estable':dl>0?'sube':'baja',delta:dl}}
+   r.trend.last=a0;r.trend.avg=avg}
+  if(r.mu>0){r.days=stock/(r.mu/7);r.cover=stock/r.mu}
+  r.over=stock>0&&((r.mu>0&&r.cover>4)||(r.mu===0&&nFull>=2));
+  r.tl=r.P<0.5?'bad':r.P<=0.9?'mid':'ok';
+  return r});
+ const withData=rows.filter(r=>!r.nodata);
+ const top=withData.filter(r=>r.mu>0).sort((a,b)=>b.mu-a.mu)[0]||null;
+ const bottom=withData.filter(r=>r!==top).sort((a,b)=>a.mu-b.mu)[0]||null;
+ const orders=rows.filter(r=>r.units>0).sort((a,b)=>b.units-a.units);
+ const buy=orders[0]||null;
+ const totalCost=orders.reduce((s,r)=>s+(r.cost||0),0),unknown=orders.filter(r=>r.cost==null).map(r=>r.p.name);
+ return{cfg,N,first,span,nFull,wins,rows,top,bottom,orders,buy,totalCost,unknown,T,z,insufficient:nFull<2,today}}
+function trendTxt(tr){if(!tr)return'sin base';if(tr.kind==='sube')return'▲ sube '+pct(tr.delta);if(tr.kind==='baja')return'▼ baja '+pct(Math.abs(tr.delta));if(tr.kind==='nuevo')return'▲ nuevo';return'▬ estable'}
+const TL={bad:['🔴','Rojo: probablemente se acaba'],mid:['🟡','Amarillo: atento'],ok:['🟢','Verde: alcanza'],na:['⚪','Sin datos']};
+function orderText(m){const c=m.cfg;const L=[`🍺 Pedido Bora Bora Social Club`,`Semana del ${fday(m.today)} · entrega ${c.lead} día${c.lead===1?'':'s'} · nivel de servicio ${Math.round(c.service*100)} %`,''];
+ if(!m.orders.length)L.push('No hace falta pedir nada esta semana.');
+ m.orders.forEach(r=>{const p=r.p;L.push(`• ${p.name}: ${fnum(r.packs)} ${plabel(p.unitType,r.packs)}${p.perPack>1?' ('+fnum(r.units)+' unidades)':''} — ${r.cost!=null?fmt(r.cost):'costo por definir'}`)});
+ if(m.orders.length){L.push('',`Total estimado: ${fmt(m.totalCost)}${m.unknown.length?' (sin contar: '+m.unknown.join(', ')+', costo por definir)':''}`)}
+ if(m.insufficient)L.push('','⚠️ Datos insuficientes: estimado preliminar.');
+ return L.join('\n')}
 function periodFromTo(a,b){let from=a,to=b,today=dayKey(new Date());if(from==='0000-00-00'){const ks=data.sales.filter(s=>!s.voided).map(s=>dayKey(s.date)).sort();from=ks[0]||today}if(to==='9999-99-99')to=today;return[from,to]}
 
 
@@ -328,7 +406,7 @@ function chHours(h){if(h.every(v=>!v))return noData;const W=420,H=180,L=36,R=6,T
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por hora">${g}</svg>`}
 
 /* ===== Vistas ===== */
-const TABS=[['inicio','📊','Inicio'],['mesas','🍻','Mesas'],['productos','🏷️','Productos'],['compras','📦','Compras'],['inventario','📋','Inventario'],['reportes','💰','Reportes'],['respaldo','💾','Respaldo']];
+const TABS=[['inicio','📊','Inicio'],['mesas','🍻','Mesas'],['productos','🏷️','Productos'],['compras','📦','Compras'],['inventario','📋','Inventario'],['alertas','🔔','Pedido'],['reportes','💰','Reportes'],['respaldo','💾','Respaldo']];
 function periodBar(k){const p=S.per[k];const ch=[['hoy','Hoy'],['7d','7 días'],['mes','Este mes'],['todo','Todo'],['rango','Rango']];
  return `<div class="pbar">${ch.map(([v,l])=>`<button class="chip ${p.k===v?'on':''}" data-a="per" data-k="${k}" data-v="${v}">${l}</button>`).join('')}${p.k==='rango'?`<input type="date" value="${p.from}" data-i="perd" data-k="${k}" data-f="from" aria-label="Desde"><span>a</span><input type="date" value="${p.to}" data-i="perd" data-k="${k}" data-f="to" aria-label="Hasta">`:''}</div>`}
 const kpi=(l,v,c,vh='')=>`<div class="kpi c${c}"><span>${l}</span><b>${v}</b>${vh||''}</div>`;
@@ -348,6 +426,7 @@ function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys
  <div class="kpis">${kpi('Ventas',fmt(g.income),1,vh(g.income,pg&&pg.income))}${kpi('Ganancia',fmt(g.profit),4,vh(g.profit,pg&&pg.profit))}${kpi('Margen',pct(g.margin),3,vh(g.margin,pg&&pg.margin))}${kpi('Unidades vendidas',fnum(g.units),2,vh(g.units,pg&&pg.units))}${kpi('Valor del inventario',fmt(invValue()),5)}${kpi('Ticket promedio',fmt(g.ticket),6,vh(g.ticket,pg&&pg.ticket))}${kpi('Cuentas cobradas',fnum(g.count),7,vh(g.count,pg&&pg.count))}${kpi('Compras del periodo',fmt(buysTot),2,pg?varHtml(buysTot,prevBuys,plab):'')}${kpi('Rotación de inventario',rotTxt,5)}<div class="kpi c4"><span>Días de stock (ritmo del periodo)</span><b>${dsTxt}</b><em class="var mut">${tv.days} día${tv.days===1?'':'s'} del periodo</em></div></div>
  ${low.length?`<div class="alert">⚠️ <b>Stock bajo o agotado:</b> ${low.map(p=>esc(p.name)+' ('+p.stock+')').join(', ')}. <a href="#" data-a="nav" data-t="compras">Registrar compra</a></div>`:''}
  ${nocost.length?`<div class="alert">ℹ️ <b>Costo por definir:</b> ${nocost.map(p=>esc(p.name)).join(', ')}. Mientras no tengan costo, la ganancia de esos productos se ve como si fuera 100 %. <a href="#" data-a="nav" data-t="productos">Definir costos</a></div>`:''}
+ ${alertSummary(weeklyModel())}
  <div class="card"><div class="sh-h" style="position:static;padding:0;margin:0 0 10px;background:none"><h3 style="margin:0">Metas a cumplir</h3><button class="btn sm" data-a="goalsOpen">⚙️ Configurar metas</button></div>
  ${metas.every(m=>!m.ev.defined)?`<p class="mut" style="margin:0 0 8px">Las metas arrancan vacías, en <b>por definir</b>. Tú pones los valores en ajustes.</p>`:''}
  <div class="goals">${metas.map(goalCard).join('')}</div></div>
@@ -367,6 +446,73 @@ function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys
  </div>
  <div class="card"><div class="row"><button class="btn primary grow" data-a="xlsx">📥 Descargar Excel de rendimiento</button></div><p class="mut" style="margin:8px 0 0">El Excel usa el periodo elegido arriba (${esc(periodLabel('dash'))}).</p></div>`}
 
+
+function spark(r,m){const a=r.arr.slice().reverse();if(!a.length)return'';const W=240,H=44,mx=Math.max(1,...a),gw=W/a.length,bw=Math.min(22,gw*.7);
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por semana de ${esc(r.p.name)}">${a.map((v,i)=>{const h=Math.max(1,(H-12)*v/mx);return `<rect x="${gw*i+(gw-bw)/2}" y="${H-12-h+10}" width="${bw}" height="${h}" rx="2" fill="${i===a.length-1?'#ff6b4a':'#0f9d8a'}"/><text x="${gw*i+gw/2}" y="9" text-anchor="middle" style="font-size:9px">${v}</text>`}).join('')}</svg>`}
+function paCard(r){const p=r.p,tl=TL[r.tl];
+ let ord;if(r.nodata)ord='Aún no hay ventas registradas: no se puede estimar.';
+ else if(r.units>0)ord=`Pedir <b>${fnum(r.packs)} ${esc(plabel(p.unitType,r.packs))}</b>${p.perPack>1?' = '+fnum(r.units)+' unidades':''} · ${r.cost!=null?'<b>'+fmt(r.cost)+'</b>':'costo por definir'}`;
+ else ord='Stock suficiente: no hace falta pedir esta semana.';
+ return `<div class="pa t-${r.tl}"><div class="h"><b>${esc(p.name)}</b><span class="badge ${r.tl==='bad'?'bad':r.tl==='mid'?'warn':r.tl==='ok'?'ok':''}">${tl[0]} ${tl[1]}</span></div>
+ ${r.prelim?'<span class="badge nc">Datos insuficientes · estimado preliminar</span>':''}${r.over?` <span class="badge warn">📦 Sobrestock${r.cover!=null?': alcanza para '+fqty(r.cover)+' semanas':': sin rotación'}</span>`:''}${m_flag(r)}
+ ${r.nodata?'':spark(r)}
+ <div class="kv"><span>Media μ / desviación σ</span><span>${fqty(r.mu)} / ${fqty(r.sigma)} u. por semana</span></div>
+ <div class="kv"><span>Modelo</span><span>${r.model}</span></div>
+ <div class="kv"><span>Prob. de que el stock alcance la próxima semana</span><span><b>${r.P==null?'—':pct(r.P)}</b></span></div>
+ <div class="kv"><span>Stock actual</span><span>${r.stock} u.${r.days!=null?' · ≈ '+(r.days>999?'más de 999':fqty(r.days))+' días':''}</span></div>
+ <div class="kv"><span>Tendencia (última semana vs. anteriores)</span><span>${esc(trendTxt(r.trend))}</span></div>
+ <div class="ord">${ord}</div></div>`}
+function m_flag(r){const m=S._m;let s='';if(!m)return s;if(m.top&&m.top.p.id===r.p.id)s+=' <span class="badge busy">🔥 Más vendido</span>';if(m.bottom&&m.bottom.p.id===r.p.id)s+=' <span class="badge" style="background:#dbeafe;color:#1d4f91">🐢 Menos vendido</span>';return s}
+function rankCards(m){
+ const hot=m.top?`<div class="rk hot"><span class="mut">🔥 Sale más</span><div class="big">${esc(m.top.p.name)}</div><div>${fqty(m.top.mu)} u. por semana · ${esc(trendTxt(m.top.trend))}</div></div>`:`<div class="rk hot"><span class="mut">🔥 Sale más</span><div class="big">—</div><div class="mut">Aún no hay ventas para decidirlo.</div></div>`;
+ let slow;if(m.bottom){const b=m.bottom;slow=`<div class="rk slow"><span class="mut">🐢 Sale menos</span><div class="big">${esc(b.p.name)}</div><div>${fqty(b.mu)} u. por semana${b.stock>0?' · stock '+b.stock:''}</div><div class="mut" style="margin-top:4px">${b.mu===0?'No se ha vendido en las semanas medidas: no compres más por ahora y, si tienes stock, haz una promoción.':'Compra lo mínimo y piensa en una promoción para moverla.'}</div></div>`}
+ else slow=`<div class="rk slow"><span class="mut">🐢 Sale menos</span><div class="big">—</div><div class="mut">Hacen falta ventas de al menos dos productos.</div></div>`;
+ const buy=m.buy?`<div class="rk buy"><span class="mut">🛒 Comprar más</span><div class="big">${esc(m.buy.p.name)}</div><div>${fnum(m.buy.packs)} ${esc(plabel(m.buy.p.unitType,m.buy.packs))}${m.buy.p.perPack>1?' ('+fnum(m.buy.units)+' u.)':''}${m.buy.cost!=null?' · '+fmt(m.buy.cost):''}</div></div>`:`<div class="rk buy"><span class="mut">🛒 Comprar más</span><div class="big">—</div><div class="mut">Por ahora el stock alcanza.</div></div>`;
+ return `<div class="rks">${hot}${slow}${buy}</div>`}
+function insufBanner(m){if(!m.first)return `<div class="alert">⚠️ <b>Aún no hay ventas registradas.</b> Cuando cobres cuentas, aquí aparecerán las mediciones semanales. No se inventa historia.</div>`;
+ if(m.insufficient)return `<div class="alert">⚠️ <b>Datos insuficientes, estimado preliminar.</b> Hay menos de 2 semanas completas de ventas. Los números usan Poisson sobre lo que hay y mejoran cada semana.</div>`;return''}
+function vAlertas(){const m=weeklyModel();S._m=m;const c=m.cfg;
+ const wins=m.wins.slice().reverse();
+ const first=m.rows.find(r=>r.units>0)||m.rows.find(r=>!r.nodata&&r.mu>0);
+ let ex='';if(first){const r=first;ex=`<p><b>Ejemplo con ${esc(r.p.name)}:</b> μ = ${fqty(r.mu)}, σ = ${fqty(r.sigma)} (${r.model}), L = ${c.lead}, R = 7, z = ${m.z}. Pedido = ${fqty(r.mu)} · ${fqty(m.T)} + ${m.z} · ${fqty(r.sigma)} · √${fqty(m.T)} − stock ${r.stock} = <b>${fqty(r.need)}</b> unidades → ${r.units>0?`se redondea a <b>${fnum(r.packs)} ${esc(plabel(r.p.unitType,r.packs))}</b>`:'no hace falta pedir'}.</p>`}
+ const ordKey=m.orders.length;
+ return `<h2>Alertas y pedido</h2>
+ <div class="card expl"><h3>Cómo se miden las semanas</h3><p>La app cuenta las ventas en <b>ventanas móviles de 7 días que terminan hoy</b> (${fday(m.today)}): la semana 1 son los últimos 7 días, la semana 2 los 7 anteriores, y así. Solo se usan semanas completas, desde el primer día con ventas, para no inventar historia. Hoy hay <b>${m.nFull}</b> semana${m.nFull===1?'':'s'} completa${m.nFull===1?'':'s'}.</p>
+ <div class="row gf"><label class="grow">Días de entrega (L)<select id="o_lead" data-i="ord">${[0,1,2,3,4,5,6,7].map(v=>`<option value="${v}" ${c.lead===v?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="grow">Nivel de servicio<select id="o_service" data-i="ord">${[0.9,0.95,0.99].map(v=>`<option value="${v}" ${c.service===v?'selected':''}>${Math.round(v*100)} % (z = ${ZV[String(v)]})</option>`).join('')}</select></label>
+ <label class="grow">Semanas a mostrar<select id="o_weeks" data-i="ord">${[4,5,6,7,8].map(v=>`<option value="${v}" ${c.weeks===v?'selected':''}>${v}</option>`).join('')}</select></label></div></div>
+ ${insufBanner(m)}
+ ${rankCards(m)}
+ <div class="card"><div class="row"><button class="btn primary grow" data-a="orderOpen">📋 Generar pedido de la semana</button></div>
+ <p class="mut" style="margin:8px 0 0">${m.orders.length?`${m.orders.length} producto${m.orders.length===1?'':'s'} por pedir · total estimado <b>${fmt(m.totalCost)}</b>${m.unknown.length?' (sin contar '+esc(m.unknown.join(', '))+': costo por definir)':''}`:'Por ahora no hace falta pedir nada.'}</p></div>
+ <h3>Semáforo por producto</h3><p class="mut" style="margin:-4px 0 8px">🔴 menos de 50 % de que el stock alcance la próxima semana · 🟡 entre 50 % y 90 % · 🟢 más de 90 %.</p>
+ <div class="pas">${m.rows.map(paCard).join('')}</div>
+ <div class="card"><h3>Mediciones semanales (unidades vendidas)</h3><p class="mut" style="margin:-4px 0 8px">Cada columna es una ventana de 7 días (de más antigua a más reciente). «—» = semana sin historia suficiente.</p>
+ <div class="tw"><table class="wk"><thead><tr><th>Producto</th>${wins.map(w=>`<th class="n">${wkLabel(w)}</th>`).join('')}<th class="n">μ</th><th class="n">σ</th><th>Tendencia</th></tr></thead><tbody>
+ ${m.rows.map(r=>`<tr><td><b>${esc(r.p.name)}</b></td>${wins.map(w=>`<td class="n">${w.ok?r.weeks[w.k]:'—'}</td>`).join('')}<td class="n">${r.nodata?'—':fqty(r.mu)}</td><td class="n">${r.nodata?'—':fqty(r.sigma)}</td><td>${r.nodata?'—':esc(trendTxt(r.trend))}</td></tr>`).join('')}
+ </tbody></table></div></div>
+ <div class="card expl"><h3>¿Cómo se calcula? (explicación simple)</h3>
+ <p><b>μ</b> es lo que vendes en promedio por semana y <b>σ</b> cuánto cambia de una semana a otra. Con eso la app calcula la <b>probabilidad de que lo que tienes en stock alcance la próxima semana</b>: P(D ≤ stock). Si es baja, hay riesgo de quedarte sin producto.</p>
+ <p>Para el pedido se piensa en el tiempo hasta que llegue el próximo pedido: <b>R = 7 días</b> (revisas cada semana) más <b>L</b> días que tarda la entrega. Se pide lo que se espera vender en ese tiempo más un colchón de seguridad (<b>z</b>, según el nivel de servicio: 90 % → 1,282; 95 % → 1,645; 99 % → 2,326), menos lo que ya tienes:</p>
+ <div class="formula">Pedido = máx(0, μ · (L + R) / 7 + z · σ · √((L + R) / 7) − stock)
+
+P(alcanza) = Φ((stock − μ) / σ)      con la curva normal
+P(alcanza) = Σ e^(−μ) μ^k / k!  (k = 0 … stock)   con Poisson</div>
+ <p>Se usa <b>Poisson</b> cuando hay pocas semanas (menos de 4) o cuando la variación se parece al promedio (σ² ≈ μ); en ese caso σ = √μ. Con la <b>normal</b>, μ y σ salen de tus propias semanas. Siempre se redondea hacia arriba a canastas (o presentaciones) completas, y el costo es canastas × costo por presentación. Con menos de 2 semanas completas el resultado es solo un estimado preliminar.</p>
+ <p><b>Sobrestock:</b> el stock alcanza para más de 4 semanas de ventas (o no hay ventas y sí hay stock). <b>Tendencia:</b> la última semana contra el promedio de las anteriores (±15 % se considera estable).</p>${ex}</div>`}
+function orderSheetHTML(){const m=weeklyModel();const txt=orderText(m);
+ return `<div class="sh-h"><h2>Pedido de la semana</h2><button class="x" data-a="closeSheet">✕</button></div>${insufBanner(m)}
+ ${m.orders.length?`<div class="tw"><table><thead><tr><th>Producto</th><th class="n">Canastas / pres.</th><th class="n">Unidades</th><th class="n">Costo</th></tr></thead><tbody>${m.orders.map(r=>`<tr><td><b>${esc(r.p.name)}</b></td><td class="n">${fnum(r.packs)} ${esc(plabel(r.p.unitType,r.packs))}</td><td class="n">${fnum(r.units)}</td><td class="n">${r.cost!=null?fmt(r.cost):'por definir'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td></td><td class="n">${fnum(m.orders.reduce((s,r)=>s+r.units,0))}</td><td class="n">${fmt(m.totalCost)}</td></tr></tfoot></table></div>${m.unknown.length?`<p class="mut">No incluye el costo de: ${esc(m.unknown.join(', '))} (costo por definir).</p>`:''}`:'<div class="empty">No hace falta pedir nada esta semana.</div>'}
+ <label>Texto para WhatsApp<textarea id="ordtxt" class="ordtxt" readonly>${esc(txt)}</textarea></label>
+ <div class="row" style="margin-top:10px"><button class="btn primary grow" data-a="orderCopy">📋 Copiar texto</button><button class="btn sun grow" data-a="orderShare">📤 Compartir / WhatsApp</button></div>`}
+function alertSummary(m){const red=m.rows.filter(r=>r.tl==='bad').length,mid=m.rows.filter(r=>r.tl==='mid').length;
+ return `<div class="card"><div class="sh-h" style="position:static;padding:0;margin:0 0 10px;background:none"><h3 style="margin:0">🔔 Alertas y pedido</h3><button class="btn sm" data-a="nav" data-t="alertas">Ver detalle</button></div>
+ ${m.insufficient?`<p class="mut" style="margin:0 0 8px">${m.first?'Datos insuficientes, estimado preliminar (menos de 2 semanas completas).':'Aún no hay ventas para medir.'}</p>`:''}
+ <div class="rks" style="margin-bottom:8px">
+ <div class="rk hot"><span class="mut">🔥 Sale más</span><div class="big">${m.top?esc(m.top.p.name):'—'}</div>${m.top?`<div>${fqty(m.top.mu)} u./sem · ${esc(trendTxt(m.top.trend))}</div>`:''}</div>
+ <div class="rk slow"><span class="mut">🐢 Sale menos</span><div class="big">${m.bottom?esc(m.bottom.p.name):'—'}</div>${m.bottom?`<div>${fqty(m.bottom.mu)} u./sem</div>`:''}</div>
+ <div class="rk buy"><span class="mut">🛒 Pedido sugerido</span><div class="big">${m.orders.length} producto${m.orders.length===1?'':'s'}</div><div>${m.orders.length?fmt(m.totalCost)+(m.unknown.length?' + costo por definir':''):'Nada por ahora'}</div></div></div>
+ <div class="row"><span class="badge bad">🔴 ${red} en rojo</span><span class="badge warn">🟡 ${mid} en amarillo</span><span class="badge ok">🟢 ${m.rows.filter(r=>r.tl==='ok').length} en verde</span></div></div>`}
 function vMesas(){const busy=data.tables.filter(t=>t.account);
  const card=t=>{const a=t.account;if(!a)return `<button class="mesa free" data-a="mesa" data-id="${t.id}"><b>${esc(t.name)}</b><span class="badge">Libre</span><span class="mut">Toca para abrir cuenta</span></button>`;
   const n=acctLines(a).reduce((s,l)=>s+l.q,0);
@@ -500,7 +646,7 @@ function chgText(total){const r=S.sheet.recv===''?total:parseMoney(S.sheet.recv)
 function render(){
  $('#hdate').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Pesos colombianos (COP)';
  $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" data-a="nav" data-t="${k}"><span>${i}</span>${l}</button>`).join('');
- const v={inicio:vInicio,mesas:vMesas,productos:vProductos,compras:vCompras,inventario:vInventario,reportes:vReportes,respaldo:vRespaldo}[S.tab];
+ const v={inicio:vInicio,mesas:vMesas,productos:vProductos,compras:vCompras,inventario:vInventario,alertas:vAlertas,reportes:vReportes,respaldo:vRespaldo}[S.tab];
  $('#main').innerHTML=v();if(S.tab==='compras')pdCalc();}
 function renderSheet(){const ov=$('#ov'),sh=$('#sheet');if(!S.sheet){ov.classList.remove('on');sh.innerHTML='';return}
  const st=sh.scrollTop;sh.innerHTML=S.sheet.type==='acct'?acctHTML():S.sheet.fn();ov.classList.add('on');sh.scrollTop=st;if(S.sheet.mount)S.sheet.mount()}
@@ -587,6 +733,19 @@ function buildWorkbook(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales
  sh.push({name:'Por método de pago',cols:[22,10,15,12],freeze:1,rows:[[cH('Método'),cH('Cuentas'),cH('Ventas'),cH('% del total')]].concat(mt.map(x=>[x.name,cI(x.n),cM(x.s),cP(g.income?x.s/g.income:0)]))});
  sh.push({name:'Inventario',cols:[22,13,13,16,14,13,14,10,12,22,15,10,12],freeze:1,rows:[[cH('Producto'),cH('Presentación'),cH('Unidades por presentación'),cH('Costo por presentación'),cH('Costo unitario'),cH('Precio de venta'),cH('Ganancia por unidad'),cH('Margen'),cH('Unidades en stock'),cH('Equivale a'),cH('Valor al costo'),cH('Stock mínimo'),cH('Estado')]].concat(data.products.map(p=>[p.name,p.unitType,cI(p.perPack),hasCost(p)?cM(p.packCost):'por definir',hasCost(p)?cM(unitCost(p)):'por definir',cM(p.price),hasCost(p)?cM(profitU(p)):'por definir',hasCost(p)&&p.price?cP(profitU(p)/p.price):'por definir',cI(p.stock),equiv(p),hasCost(p)?cM(Math.max(0,p.stock)*unitCost(p)):'por definir',cI(p.minStock),status(p)[0]]),[[B('TOTAL'),'','','','','','','',{v:data.products.reduce((s,p)=>s+p.stock,0),s:X.IB},'',{v:num2(invValue()),s:X.MB}]])});
  sh.push({name:'Compras',cols:[7,17,22,13,10,13,10,15,15],freeze:1,rows:[[cH('No.'),cH('Fecha'),cH('Producto'),cH('Presentación'),cH('Cantidad'),cH('Unidades por presentación'),cH('Unidades'),cH('Costo total'),cH('Costo unitario')]].concat(buys.slice().sort((x,y)=>x.no-y.no).map(c=>[c.no,cD(c.date),c.name,c.unitType,cI(c.packs),cI(c.perPack),cI(c.units),cM(c.totalCost),cM(c.units?c.totalCost/c.units:0)]),[[B('TOTAL'),'','','','','',{v:buys.reduce((s,c)=>s+c.units,0),s:X.IB},{v:num2(buysSum),s:X.MB}]])});
+ {const m=weeklyModel(),c=m.cfg,wins=m.wins.slice().reverse(),semTxt={bad:'Rojo',mid:'Amarillo',ok:'Verde',na:'Sin datos'};
+ const mrows=[[cH('Producto')].concat(wins.map(w=>cH(wkLabel(w))),[cH('Media μ (u./semana)'),cH('Desviación σ'),cH('Modelo'),cH('Tendencia'),cH('Stock actual'),cH('Prob. de que alcance la próxima semana'),cH('Semáforo'),cH('Días de stock'),cH('Alertas')])];
+ m.rows.forEach(r=>{const fl=[];if(m.top&&m.top.p.id===r.p.id)fl.push('Más vendido');if(m.bottom&&m.bottom.p.id===r.p.id)fl.push('Menos vendido');if(r.over)fl.push('Sobrestock');if(r.prelim)fl.push('Datos insuficientes (preliminar)');if(r.nodata)fl.push('Sin ventas registradas');
+  mrows.push([r.p.name].concat(wins.map(w=>w.ok&&!r.nodata?cI(r.weeks[w.k]):'—'),[r.nodata?'—':num2(r.mu),r.nodata?'—':num2(r.sigma),r.model,r.nodata?'—':trendTxt(r.trend),cI(r.stock),r.P==null?'—':cP(r.P),semTxt[r.tl],r.days==null?'—':num2(r.days),fl.join(' · ')]))});
+ mrows.push([],['Las semanas son ventanas móviles de 7 días que terminan el '+fday(m.today)+'. «—» = sin historia suficiente (no se inventa).']);
+ sh.push({name:'Mediciones semanales',cols:[22].concat(wins.map(()=>14),[14,12,10,18,10,16,11,10,34]),freeze:1,rows:mrows});
+ const prow=[[cH('Producto'),cH('Presentación'),cH('Stock actual'),cH('Media μ'),cH('Desviación σ'),cH('Modelo'),cH('Prob. de que alcance'),cH('Pedido (presentaciones)'),cH('Unidades por presentación'),cH('Unidades a pedir'),cH('Costo por presentación'),cH('Costo estimado')]];
+ m.orders.forEach(r=>prow.push([r.p.name,plabel(r.p.unitType,1),cI(r.stock),num2(r.mu),num2(r.sigma),r.model,r.P==null?'—':cP(r.P),cI(r.packs),cI(r.p.perPack),cI(r.units),hasCost(r.p)?cM(r.p.packCost):'por definir',r.cost!=null?cM(r.cost):'por definir']));
+ if(!m.orders.length)prow.push(['No hace falta pedir nada esta semana.']);
+ else prow.push([B('TOTAL'),'','','','','','','','',{v:m.orders.reduce((s,r)=>s+r.units,0),s:X.IB},'',{v:num2(m.totalCost),s:X.MB}]);
+ prow.push([],['Reposición R (días)',cI(7)],['Entrega L (días)',cI(c.lead)],['Nivel de servicio',cP(c.service)],['z (nivel de servicio)',m.z],['Fórmula','Pedido = máx(0, μ·(L+R)/7 + z·σ·√((L+R)/7) − stock), redondeado a canastas completas'],
+  m.unknown.length?['Sin costo definido',m.unknown.join(', ')]:[],m.insufficient?['Aviso','Datos insuficientes (menos de 2 semanas completas): estimado preliminar con Poisson']:[]);
+ sh.push({name:'Pedido sugerido',cols:[22,14,12,11,12,10,14,16,16,14,16,16],freeze:1,rows:prow});}
  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sh.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sh.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
@@ -651,6 +810,9 @@ const A={
   s.voided=true;s.items.forEach(i=>{const p=prod(i.pid);if(p)p.stock+=i.qty});refresh();toast('Venta anulada y stock devuelto')},
  goalsOpen:()=>openFn(()=>goalsFormHTML(true)),
  goalsSave:()=>{data.settings.goals=goalsRead();if(S.sheet&&S.sheet.type==='fn')S.sheet=null;refresh();toast('Metas guardadas')},
+ orderOpen:()=>openFn(()=>orderSheetHTML()),
+ orderCopy:async()=>{const txt=orderText(weeklyModel());let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){const ta=document.getElementById('ordtxt');if(ta){ta.removeAttribute('readonly');ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.setAttribute('readonly','')}}toast(ok?'✅ Pedido copiado':'No se pudo copiar: selecciona el texto y cópialo',ok?undefined:'warn')},
+ orderShare:async()=>{const txt=orderText(weeklyModel());if(navigator.share){try{await navigator.share({title:'Pedido Bora Bora Social Club',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')},
  csv:d=>exportCSV(d.t),
  xlsx:()=>{try{dl(`BoraBora_Rendimiento_${stamp()}.xlsx`,buildWorkbook());toast('📥 Excel de rendimiento descargado')}catch(e){console.error(e);toast('No se pudo generar el Excel','warn')}},
  jsonExp:()=>{dl(`BoraBora_respaldo_${stamp()}.json`,new Blob([JSON.stringify({app:'BoraBoraSocialClub',version:1,exported:new Date().toISOString(),data},null,1)],{type:'application/json'}));toast('Respaldo descargado')},
@@ -668,6 +830,7 @@ const I={
  recv:el=>{S.sheet.recv=el.value;const a=acctOf(S.sheet.id);$('#chg').textContent=chgText(acctTotal(a))},
  custE:el=>{acctOf(S.sheet.id).customer=el.value;save()},
  mname:el=>{const t=data.tables.find(x=>x.id===el.dataset.id);t.name=el.value.trim()||t.name;save();render()},
+ ord:el=>{const o=data.settings.order=ordCfg();if(el.id==='o_lead')o.lead=+el.value;else if(el.id==='o_service')o.service=+el.value;else if(el.id==='o_weeks')o.weeks=+el.value;save();render()},
  allowNo:el=>{data.settings.allowNoStock=el.checked;save();toast(el.checked?'Se permite vender sin stock':'Se bloquea vender sin stock')}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A')e.preventDefault();const f=A[el.dataset.a];if(f)f(el.dataset,el,e)});
