@@ -15,8 +15,8 @@ header h1{margin:0;font-size:1.35rem;letter-spacing:.2px}
 header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
 header:after{content:"🌴";position:absolute;right:12px;top:4px;font-size:2.6rem;opacity:.35}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-width:0;border:0;background:none;padding:7px 0 6px;font-size:9.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:52px;font-family:inherit}
-nav button span{font-size:1.35rem;line-height:1}
+nav button{flex:1 1 0;min-width:0;border:0;background:none;padding:6px 0 5px;font-size:8px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:52px;font-family:inherit;line-height:1.1}
+nav button span{font-size:1.12rem;line-height:1}
 nav button.on{color:var(--teal-d);font-weight:700;background:#e6f7f3;box-shadow:inset 0 3px 0 var(--teal)}
 main{max-width:1100px;margin:0 auto;padding:14px 12px}
 h2{font-size:1.2rem;margin:4px 0 10px;color:var(--navy)}
@@ -108,6 +108,23 @@ tfoot td{font-weight:800;background:#fbf5e6}
 .sum{background:#fff;border-left:6px solid var(--palm);border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-left:6px solid var(--palm)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .chg{font-size:1.5rem;font-weight:800;margin:10px 0;color:var(--palm)}
+.xtpl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.xt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 6px;min-height:72px;cursor:pointer;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+.xt b{font-size:.82rem;line-height:1.15}
+.xt small{font-size:.7rem;color:var(--mut);font-weight:600}
+.xt span{font-size:1.25rem;line-height:1}
+.xt.on{border-color:var(--teal);background:#effbf8}
+.xt.hot{border-color:var(--sun);background:#fff8dc}
+.xt.hot.on{border-color:var(--teal);background:#fff3c4;box-shadow:0 0 0 2px var(--sun)}
+.xcat{display:grid;gap:8px}
+.xc{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff}
+.xc.hot{border-left:6px solid var(--sun);background:#fff8dc}
+.xc .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.debt{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px}
+.debt.paid{background:#f4faf7}
+.debt .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.pays{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.pay{border-top:1px dashed var(--line);padding-top:6px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 
 .var{display:block;font-size:.78rem;font-style:normal;font-weight:700;margin-top:3px}
 .var.up{color:var(--palm)}.var.dn{color:var(--red)}
@@ -156,7 +173,9 @@ tfoot td{font-weight:800;background:#fbf5e6}
  .sdays{grid-template-columns:1fr 1fr}
  body{padding-bottom:0;padding-top:0}
  nav{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:2px solid var(--line);justify-content:center;gap:4px;padding:0 10px}
- nav button{flex:0 0 auto;flex-direction:row;gap:8px;font-size:.95rem;padding:10px 18px;min-height:52px}
+ nav button{flex:0 0 auto;flex-direction:row;gap:8px;font-size:.9rem;padding:10px 12px;min-height:52px;min-width:0;line-height:1.35}
+ .xtpl{grid-template-columns:repeat(5,1fr)}
+ .xcat{grid-template-columns:1fr 1fr}
  nav button.on{box-shadow:inset 0 -3px 0 var(--teal)}
  .grid2{grid-template-columns:1fr 1fr}
  .kpis{grid-template-columns:repeat(4,1fr)}
@@ -205,7 +224,7 @@ function confirmBox(msg,o={}){return new Promise(res=>{const cf=$('#cf');
 /* ===== Datos ===== */
 const KEY='borabora_v1';
 let memStore=null;
-function defaults(){return{v:1,seq:{sale:0,buy:0},
+function defaults(){return{v:1,seq:{sale:0,buy:0,exp:0,debt:0},
  products:[
   {id:'p_poker',name:'Poker',unitType:'canasta',perPack:30,packCost:70500,price:2500,minStock:30,stock:0},
   {id:'p_costenita',name:'Costeñita',unitType:'canasta',perPack:30,packCost:0,price:2500,minStock:30,stock:0},
@@ -214,10 +233,16 @@ function defaults(){return{v:1,seq:{sale:0,buy:0},
   {id:'p_gatorade',name:'Gatorade',unitType:'unidad',perPack:1,packCost:0,price:3000,minStock:12,stock:0},
   {id:'p_agua',name:'Botella de agua',unitType:'unidad',perPack:1,packCost:0,price:2000,minStock:12,stock:0}],
  tables:[1,2,3,4,5].map(n=>({id:'m'+n,name:'Mesa '+n,account:null})),
- flags:{agua2000:true},bar:null,purchases:[],sales:[],adjusts:[],settings:{allowNoStock:false,order:{lead:1,service:0.95,weeks:6},goals:{salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}}}}}
+ flags:{agua2000:true},bar:null,purchases:[],sales:[],adjusts:[],expenses:[],debts:[],settings:{allowNoStock:false,order:{lead:1,service:0.95,weeks:6},goals:{salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}}}}}
 function migrate(d){const b=defaults();d=d||{};
  ['products','tables','purchases','sales','adjusts'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=b[k]});
- d.seq=Object.assign({sale:0,buy:0},d.seq||{});d.settings=Object.assign({allowNoStock:false},d.settings||{});
+ if(!Array.isArray(d.expenses))d.expenses=[];
+ if(!Array.isArray(d.debts))d.debts=[];
+ d.debts.forEach(x=>{if(x&&!Array.isArray(x.payments))x.payments=[]});
+ d.seq=Object.assign({sale:0,buy:0,exp:0,debt:0},d.seq||{});
+ if(!(+d.seq.exp))d.seq.exp=d.expenses.reduce((m,x)=>Math.max(m,+(x&&x.no)||0),0);
+ if(!(+d.seq.debt))d.seq.debt=d.debts.reduce((m,x)=>Math.max(m,+(x&&x.no)||0),0);
+ d.settings=Object.assign({allowNoStock:false},d.settings||{});
  d.settings.goals=Object.assign({salesDay:0,salesWeek:0,salesMonth:0,profitMonth:0,unitsMonth:0,unitsKind:'unidades',products:{}},d.settings.goals||{});
  if(!d.settings.goals.products||typeof d.settings.goals.products!=='object'||Array.isArray(d.settings.goals.products))d.settings.goals.products={};
  d.settings.order=Object.assign({lead:1,service:0.95,weeks:6},d.settings.order||{});
@@ -242,7 +267,7 @@ function acctLines(a){return Object.entries(a.items).filter(([k,q])=>q>0&&prod(k
 const acctTotal=a=>acctLines(a).reduce((s,l)=>s+l.q*l.p.price,0);
 
 /* ===== Periodos y agregados ===== */
-const S={tab:'inicio',sheet:null,per:{dash:{k:'hoy',from:'',to:''},acc:{k:'hoy',from:'',to:''}},pd:{pid:'',packs:'',cost:'',edited:false,date:''}};
+const S={tab:'inicio',sheet:null,gasView:'gastos',per:{dash:{k:'hoy',from:'',to:''},acc:{k:'hoy',from:'',to:''},gas:{k:'hoy',from:'',to:''}},pd:{pid:'',packs:'',cost:'',edited:false,date:'',credit:false,supplier:''},ex:{id:'',cat:'Energía',concept:'',amount:'',method:'Efectivo',date:''},db:{id:'',supplier:'',concept:'',total:'',note:'',date:''},py:{id:'',debtId:'',amount:'',method:'Efectivo',note:'',date:''}};
 const addDays=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);return x};
 function range(k){const p=S.per[k],t=new Date(),today=dayKey(t);
  if(p.k==='hoy')return[today,today];if(p.k==='7d')return[dayKey(addDays(t,-6)),today];
@@ -250,6 +275,37 @@ function range(k){const p=S.per[k],t=new Date(),today=dayKey(t);
 function periodLabel(k){const[a,b]=range(k);if(a==='0000-00-00'&&b==='9999-99-99')return'Todo el historial';if(a===b)return fday(a);return(a==='0000-00-00'?'Inicio':fday(a))+' a '+(b==='9999-99-99'?'hoy':fday(b))}
 const salesIn=(a,b)=>data.sales.filter(s=>!s.voided&&dayKey(s.date)>=a&&dayKey(s.date)<=b);
 const buysIn=(a,b)=>data.purchases.filter(s=>!s.voided&&dayKey(s.date)>=a&&dayKey(s.date)<=b);
+const expensesIn=(a,b)=>(data.expenses||[]).filter(s=>dayKey(s.date)>=a&&dayKey(s.date)<=b);
+const EXP_TPL=[
+ {id:'Energía',icon:'⚡',hint:'Recibo de luz',hot:true},
+ {id:'Agua',icon:'💧',hint:'Acueducto'},
+ {id:'Arriendo',icon:'🏠',hint:'Local'},
+ {id:'Hielo',icon:'🧊',hint:'Hielo'},
+ {id:'Personal/Turnos',icon:'👥',hint:'Turnos'},
+ {id:'Aseo',icon:'🧹',hint:'Limpieza'},
+ {id:'Internet',icon:'📶',hint:'Internet'},
+ {id:'Mantenimiento',icon:'🔧',hint:'Arreglos'},
+ {id:'Otros',icon:'📝',hint:'Libre'}];
+function emptyEx(){return{id:'',cat:'Energía',concept:'',amount:'',method:'Efectivo',date:dayKey(new Date())}}
+function aggExp(list){const r={total:0,count:list.length,energy:0,cat:{},method:{}};
+ list.forEach(x=>{const amt=+x.amount||0;r.total+=amt;if(x.category==='Energía')r.energy+=amt;
+  const c=r.cat[x.category]||(r.cat[x.category]={name:x.category,v:0,n:0});c.v+=amt;c.n++;
+  const m=r.method[x.method]||(r.method[x.method]={name:x.method,v:0,n:0});m.v+=amt;m.n++});
+ return r}
+function expCatRows(g){const seen={},rows=[];
+ EXP_TPL.forEach(t=>{const o=g.cat[t.id]||{name:t.id,v:0,n:0};seen[t.id]=1;rows.push(o)});
+ Object.values(g.cat).forEach(o=>{if(!seen[o.name])rows.push(o)});
+ return rows.sort((a,b)=>b.v-a.v||(a.name==='Energía'?-1:b.name==='Energía'?1:a.name.localeCompare(b.name,'es')))}
+function expDateIso(day){const today=dayKey(new Date());if(!day||day===today)return new Date().toISOString();return new Date(day+'T12:00:00').toISOString()}
+const debtPaid=d=>(d.payments||[]).reduce((s,p)=>s+(+p.amount||0),0);
+const debtBal=d=>Math.max(0,(+d.total||0)-debtPaid(d));
+const debtOpen=d=>debtBal(d)>0;
+function pendingDebt(){return (data.debts||[]).reduce((s,d)=>s+debtBal(d),0)}
+function paymentsIn(a,b){const out=[];(data.debts||[]).forEach(d=>(d.payments||[]).forEach(p=>{if(dayKey(p.date)>=a&&dayKey(p.date)<=b)out.push(Object.assign({debtId:d.id,supplier:d.supplier,concept:d.concept,debtNo:d.no},p))}));return out}
+function paySum(a,b){return paymentsIn(a,b).reduce((s,p)=>s+(+p.amount||0),0)}
+function emptyDb(){return{id:'',supplier:'',concept:'',total:'',note:'',date:dayKey(new Date())}}
+function emptyPy(){return{id:'',debtId:'',amount:'',method:'Efectivo',note:'',date:dayKey(new Date())}}
+function emptyPd(pid){return{pid:pid||'',packs:'',cost:'',edited:false,date:'',credit:false,supplier:''}}
 function agg(sales){const r={income:0,cost:0,profit:0,units:0,count:sales.length,prod:{},day:{},table:{},method:{},hour:Array(24).fill(0)};
  sales.forEach(s=>{r.income+=s.total;r.cost+=s.cost;r.profit+=s.total-s.cost;
   s.items.forEach(it=>{const o=r.prod[it.name]||(r.prod[it.name]={name:it.name,units:0,income:0,cost:0,profit:0});o.units+=it.qty;o.income+=it.qty*it.price;o.cost+=it.qty*it.unitCost;o.profit=o.income-o.cost;r.units+=it.qty});
@@ -392,7 +448,7 @@ function chDays(days){const W=420,H=230,L=40,R=8,T=14,B=30;
 function chHBar(items,f,o={}){if(!items.length)return noData;const W=420,rh=40;
  const mx=Math.max(1,...items.map(i=>Math.max(i.v,i.mark||0)));let g='';
  items.forEach((it,i)=>{const y=i*rh,w=Math.max(0,W*it.v/mx),c=it.color||COL[o.color||0];
-  g+=`<text x="0" y="${y+14}">${esc(trunc(it.l,30))}</text><text x="${W}" y="${y+14}" text-anchor="end" style="font-weight:700">${esc(f(it.v))}</text><rect x="0" y="${y+20}" width="${W}" height="11" rx="5.5" fill="#efe7d3"/><rect x="0" y="${y+20}" width="${w}" height="11" rx="5.5" fill="${c}"/>`;
+  g+=`<text x="0" y="${y+14}">${esc(trunc(it.l,30))}</text><text x="${W}" y="${y+14}" text-anchor="end" style="font-weight:700">${esc(it.txt||f(it.v))}</text><rect x="0" y="${y+20}" width="${W}" height="11" rx="5.5" fill="#efe7d3"/><rect x="0" y="${y+20}" width="${w}" height="11" rx="5.5" fill="${c}"/>`;
   if(it.mark)g+=`<rect x="${W*it.mark/mx-1.5}" y="${y+16}" width="3" height="19" fill="#0b3d4a"/>`});
  return `<svg viewBox="0 0 ${W} ${items.length*rh+2}" role="img">${g}</svg>`}
 function chDonut(items){const tot=items.reduce((s,i)=>s+i.v,0);if(tot<=0)return noData;
@@ -406,11 +462,11 @@ function chHours(h){if(h.every(v=>!v))return noData;const W=420,H=180,L=36,R=6,T
  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ventas por hora">${g}</svg>`}
 
 /* ===== Vistas ===== */
-const TABS=[['inicio','📊','Inicio'],['mesas','🍻','Mesas'],['productos','🏷️','Productos'],['compras','📦','Compras'],['inventario','📋','Inventario'],['alertas','🔔','Pedido'],['reportes','💰','Reportes'],['respaldo','💾','Respaldo']];
+const TABS=[['inicio','📊','Inicio'],['mesas','🍻','Mesas'],['productos','🏷️','Productos'],['compras','📦','Compras'],['gastos','🧾','Gastos'],['inventario','📋','Inventario'],['alertas','🔔','Pedido'],['reportes','💰','Reportes'],['respaldo','💾','Respaldo']];
 function periodBar(k){const p=S.per[k];const ch=[['hoy','Hoy'],['7d','7 días'],['mes','Este mes'],['todo','Todo'],['rango','Rango']];
  return `<div class="pbar">${ch.map(([v,l])=>`<button class="chip ${p.k===v?'on':''}" data-a="per" data-k="${k}" data-v="${v}">${l}</button>`).join('')}${p.k==='rango'?`<input type="date" value="${p.from}" data-i="perd" data-k="${k}" data-f="from" aria-label="Desde"><span>a</span><input type="date" value="${p.to}" data-i="perd" data-k="${k}" data-f="to" aria-label="Hasta">`:''}</div>`}
 const kpi=(l,v,c,vh='')=>`<div class="kpi c${c}"><span>${l}</span><b>${v}</b>${vh||''}</div>`;
-function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b);
+function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b),exps=expensesIn(a,b),eg=aggExp(exps),neta=g.profit-eg.total,pagos=paySum(a,b),deuda=pendingDebt(),flujo=g.income-eg.total-pagos;
  const low=data.products.filter(p=>status(p)[1]!=='ok'),nocost=data.products.filter(p=>!hasCost(p));
  const days=dayList(a,b,sales).map(k=>({k,s:(g.day[k]||{}).s||0,p:(g.day[k]||{}).p||0}));
  const pr=Object.values(g.prod),topU=pr.slice().sort((x,y)=>y.units-x.units).slice(0,6),topP=pr.slice().sort((x,y)=>y.profit-x.profit).slice(0,6);
@@ -422,8 +478,13 @@ function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys
  const rotTxt=tv.rot==null?'—':fqty(tv.rot)+' veces';
  const dsTxt=tv.dstock==null?(tv.inv<=0?'Sin inventario valuado':'Sin ventas en el periodo'):(tv.dstock>999?'Más de 999 días':tv.dstock<1?fqty(tv.dstock)+' días':Math.round(tv.dstock)+' días');
  const buysTot=buys.reduce((s,x)=>s+x.totalCost,0),prevBuys=prn?buysIn(prn[0],prn[1]).reduce((s,x)=>s+x.totalCost,0):null;
+ const prevExp=prn?aggExp(expensesIn(prn[0],prn[1])):null,prevNeta=pg&&prevExp?pg.profit-prevExp.total:null;
+ const prevPay=prn?paySum(prn[0],prn[1]):null,prevFlujo=pg&&prevExp&&prevPay!=null?pg.income-prevExp.total-prevPay:null;
+ const catBars=expCatRows(eg).filter(x=>x.v>0||x.name==='Energía').map(x=>({l:x.name,v:x.v,color:x.name==='Energía'?'#e0a800':undefined}));
+ const cmp=[{l:'Ventas',v:Math.max(0,g.income),txt:fmt(g.income),color:'#0f9d8a'},{l:'Ganancia bruta',v:Math.max(0,g.profit),txt:fmt(g.profit),color:'#2e9e5b'},{l:'Gastos',v:Math.max(0,eg.total),txt:fmt(eg.total),color:'#ff6b4a'},{l:'Ganancia neta operativa',v:Math.max(0,neta),txt:fmt(neta),color:neta<0?'#d63a3a':'#0b3d4a'},{l:'Pagos a proveedores',v:Math.max(0,pagos),txt:fmt(pagos),color:'#8a5cf6'},{l:'Flujo de caja',v:Math.max(0,flujo),txt:fmt(flujo),color:flujo<0?'#d63a3a':'#3b82c4'}];
  return `<h2>Dashboard de rendimiento</h2>${periodBar('dash')}<p class="mut" style="margin:-4px 0 10px">Periodo: <b>${esc(periodLabel('dash'))}</b>${prn?' · la variación se compara con '+esc(plab):''}</p>
- <div class="kpis">${kpi('Ventas',fmt(g.income),1,vh(g.income,pg&&pg.income))}${kpi('Ganancia',fmt(g.profit),4,vh(g.profit,pg&&pg.profit))}${kpi('Margen',pct(g.margin),3,vh(g.margin,pg&&pg.margin))}${kpi('Unidades vendidas',fnum(g.units),2,vh(g.units,pg&&pg.units))}${kpi('Valor del inventario',fmt(invValue()),5)}${kpi('Ticket promedio',fmt(g.ticket),6,vh(g.ticket,pg&&pg.ticket))}${kpi('Cuentas cobradas',fnum(g.count),7,vh(g.count,pg&&pg.count))}${kpi('Compras del periodo',fmt(buysTot),2,pg?varHtml(buysTot,prevBuys,plab):'')}${kpi('Rotación de inventario',rotTxt,5)}<div class="kpi c4"><span>Días de stock (ritmo del periodo)</span><b>${dsTxt}</b><em class="var mut">${tv.days} día${tv.days===1?'':'s'} del periodo</em></div></div>
+ <div class="kpis">${kpi('Ventas',fmt(g.income),1,vh(g.income,pg&&pg.income))}${kpi('Ganancia bruta',fmt(g.profit),4,vh(g.profit,pg&&pg.profit))}${kpi('Gastos',fmt(eg.total),2,prn?varHtml(eg.total,prevExp&&prevExp.total,plab):`<em class="var mut">Energía ${fmt(eg.energy)}</em>`)}${kpi('Ganancia neta operativa',fmt(neta),neta<0?2:4,prn?varHtml(neta,prevNeta,plab):`<em class="var mut">Bruta − gastos</em>`)}${kpi('Pagos a proveedores',fmt(pagos),7,prn?varHtml(pagos,prevPay,plab):'')}${kpi('Saldo pendiente a proveedores',fmt(deuda),2)}${kpi('Flujo de caja',fmt(flujo),flujo<0?2:5,prn?varHtml(flujo,prevFlujo,plab):`<em class="var mut">Ventas − gastos − pagos</em>`)}${kpi('Margen',pct(g.margin),3,vh(g.margin,pg&&pg.margin))}${kpi('Unidades vendidas',fnum(g.units),2,vh(g.units,pg&&pg.units))}${kpi('Valor del inventario',fmt(invValue()),5)}${kpi('Ticket promedio',fmt(g.ticket),6,vh(g.ticket,pg&&pg.ticket))}${kpi('Cuentas cobradas',fnum(g.count),7,vh(g.count,pg&&pg.count))}${kpi('Compras del periodo',fmt(buysTot),2,pg?varHtml(buysTot,prevBuys,plab):'')}${kpi('Rotación de inventario',rotTxt,5)}<div class="kpi c4"><span>Días de stock (ritmo del periodo)</span><b>${dsTxt}</b><em class="var mut">${tv.days} día${tv.days===1?'':'s'} del periodo</em></div></div>
+ <p class="mut" style="margin:-6px 0 12px"><b>Ganancia neta operativa</b> = ganancia bruta de ventas − gastos del periodo (incluye Energía: <b>${fmt(eg.energy)}</b>). Los pagos a proveedores no se restan de esa ganancia, para no mezclarlos con el costo del inventario. <b>Flujo de caja</b> = ventas − gastos − pagos a proveedores del periodo. Saldo pendiente actual: <b>${fmt(deuda)}</b>. <a href="#" data-a="nav" data-t="gastos">Registrar gastos</a> · <a href="#" data-a="provOpen">Proveedores</a></p>
  ${low.length?`<div class="alert">⚠️ <b>Stock bajo o agotado:</b> ${low.map(p=>esc(p.name)+' ('+p.stock+')').join(', ')}. <a href="#" data-a="nav" data-t="compras">Registrar compra</a></div>`:''}
  ${nocost.length?`<div class="alert">ℹ️ <b>Costo por definir:</b> ${nocost.map(p=>esc(p.name)).join(', ')}. Mientras no tengan costo, la ganancia de esos productos se ve como si fuera 100 %. <a href="#" data-a="nav" data-t="productos">Definir costos</a></div>`:''}
  ${alertSummary(weeklyModel())}
@@ -436,6 +497,8 @@ function vInicio(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys
  <div class="kv"><span>Vendidas (7 días)</span><span>${r.sold}</span></div>
  <div class="kv"><span>Promedio / día</span><span>${fqty(r.avg)}</span></div></div>`).join('')}</div></div>
  <div class="grid2">
+ <div class="card chart"><h3>Ventas, ganancia, gastos, pagos y flujo de caja</h3>${chHBar(cmp,fmt)}</div>
+ <div class="card chart"><h3>Gastos por categoría</h3>${eg.total||eg.energy?chHBar(catBars,fmt,{color:2}):`<div class="empty">Sin gastos en este periodo. Energía: ${fmt(0)}</div>`}</div>
  <div class="card chart"><h3>Ventas y ganancia por día</h3>${sales.length?chDays(days):noData}</div>
  <div class="card chart"><h3>Ventas por hora</h3>${chHours(g.hour)}</div>
  <div class="card chart"><h3>Top productos por unidades</h3>${chHBar(topU.map(x=>({l:x.name,v:x.units})),v=>fnum(v)+' u.',{color:0})}</div>
@@ -560,14 +623,74 @@ function vCompras(){const d=S.pd;if(!d.pid||!prod(d.pid))d.pid=(data.products[0]
  <label>Costo total pagado ($)<input id="pd_cost" inputmode="numeric" value="${esc(d.cost)}" data-i="pd" placeholder="Se calcula con el costo del producto"></label>
  <label>Fecha y hora<input id="pd_date" type="datetime-local" value="${esc(d.date)}" data-i="pd"></label>
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="pd_upd" type="checkbox" checked style="width:24px;min-height:24px"> Actualizar el costo del producto con esta compra</label>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input id="pd_credit" type="checkbox" data-i="pdcred" ${d.credit?'checked':''} style="width:24px;min-height:24px"> Quedó a crédito / fiado (crea la deuda con el proveedor)</label>
+ ${d.credit?`<label>Proveedor<input id="pd_sup" data-i="pd" value="${esc(d.supplier||'')}" placeholder="Nombre del proveedor"></label>`:''}
  <div class="calc" id="pd_calc"></div>
  <button class="btn primary big" data-a="buySave">📦 Registrar compra</button></div>
- <div class="card"><h3>Historial de compras</h3>${list.length?`<div class="hist">${list.map(c=>`<div class="hi ${c.voided?'void':''}"><div><b>${fnum(c.packs)} ${esc(plabel(c.unitType,c.packs))} de ${esc(c.name)}</b> = ${fnum(c.units)} unidades<br><span class="mut">${fdate(c.date)} · Costo total ${fmt(c.totalCost)}${c.units?' · '+fmt(c.totalCost/c.units)+' c/u':''}</span></div>${c.voided?'<span class="badge bad">Anulada</span>':`<button class="btn sm danger" data-a="buyVoid" data-id="${c.id}">Anular</button>`}</div>`).join('')}</div>`:'<div class="empty">Aún no hay compras registradas</div>'}</div>`}
+ <div class="card"><h3>Historial de compras</h3>${list.length?`<div class="hist">${list.map(c=>`<div class="hi ${c.voided?'void':''}"><div><b>${fnum(c.packs)} ${esc(plabel(c.unitType,c.packs))} de ${esc(c.name)}</b> = ${fnum(c.units)} unidades<br><span class="mut">${fdate(c.date)} · Costo total ${fmt(c.totalCost)}${c.units?' · '+fmt(c.totalCost/c.units)+' c/u':''}${c.credit?' · Crédito'+(c.supplier?' · '+esc(c.supplier):''):''}</span></div>${c.voided?'<span class="badge bad">Anulada</span>':`<button class="btn sm danger" data-a="buyVoid" data-id="${c.id}">Anular</button>`}</div>`).join('')}</div>`:'<div class="empty">Aún no hay compras registradas</div>'}</div>`}
 function pdCalc(){const d=S.pd,p=prod(d.pid),el=$('#pd_calc');if(!el||!p)return;const n=parseMoney(d.packs);
  const q=$('#pd_qlabel');if(q)q.firstChild.textContent='Cantidad de '+plabel(p.unitType,2)+' (cada una trae '+p.perPack+')';
  if(!n){el.innerHTML='Escribe cuántas '+esc(plabel(p.unitType,2))+' compraste.';return}
  const u=n*p.perPack,tc=parseMoney(d.cost);
  el.innerHTML=`${n} ${esc(plabel(p.unitType,n))} × ${p.perPack} = <b>${fnum(u)} unidades</b>${tc?` · costo por unidad <b>${fmt(tc/u)}</b>`:''}<br>El stock pasará de ${p.stock} a <b>${p.stock+u}</b>.`}
+
+function vGastos(){const sub=`<div class="pbar"><button class="chip ${S.gasView!=='prov'?'on':''}" data-a="gasView" data-v="gastos">Gastos</button><button class="chip ${S.gasView==='prov'?'on':''}" data-a="gasView" data-v="prov">Proveedores</button></div>`;
+ return sub+(S.gasView==='prov'?vProveedores():vGastosBody())}
+function vGastosBody(){const d=S.ex;if(!d.date)d.date=dayKey(new Date());if(!d.cat)d.cat='Energía';if(!d.method)d.method='Efectivo';
+ const[a,b]=range('gas'),list=expensesIn(a,b).slice().sort((x,y)=>y.date.localeCompare(x.date)),eg=aggExp(list),cats=expCatRows(eg);
+ const editing=!!d.id;
+ return `<h2>Gastos del negocio</h2>
+ <p class="mut">Registra los gastos de operación (luz, agua, arriendo y demás). Estos valores se restan de la ganancia bruta para obtener la ganancia neta. Las compras de inventario se siguen registrando en Compras.</p>
+ <div class="card"><h3>${editing?'Editar gasto':'Plantillas rápidas'}</h3>
+ <p class="mut" style="margin:-4px 0 6px">Toca una plantilla. <b>Energía</b> queda destacada para el recibo de luz.</p>
+ <div class="xtpl">${EXP_TPL.map(t=>`<button type="button" class="xt ${t.hot?'hot':''} ${d.cat===t.id?'on':''}" data-a="expTpl" data-c="${esc(t.id)}"><span>${t.icon}</span><b>${esc(t.id)}</b><small>${esc(t.hint)}</small></button>`).join('')}</div>
+ <label>Categoría<select id="ex_cat" data-i="ex">${EXP_TPL.map(t=>`<option value="${esc(t.id)}" ${d.cat===t.id?'selected':''}>${esc(t.id)}</option>`).join('')}${EXP_TPL.some(t=>t.id===d.cat)?'':`<option value="${esc(d.cat)}" selected>${esc(d.cat)}</option>`}</select></label>
+ <label>Concepto o nota<input id="ex_concept" data-i="ex" value="${esc(d.concept)}" placeholder="Ej. Recibo de luz de diciembre"></label>
+ <label>Monto ($)<input id="ex_amount" data-i="ex" inputmode="numeric" value="${esc(d.amount)}" placeholder="Ej. 180000"></label>
+ <label>Fecha<input id="ex_date" data-i="ex" type="date" value="${esc(d.date)}"></label>
+ <div class="seg"><button class="btn ${d.method==='Efectivo'?'primary':'ghost'}" data-a="expMethod" data-m="Efectivo">💵 Efectivo</button><button class="btn ${d.method==='Transferencia'?'primary':'ghost'}" data-a="expMethod" data-m="Transferencia">📲 Transferencia</button></div>
+ <button class="btn primary big" data-a="expSave">${editing?'💾 Guardar cambios':'🧾 Registrar gasto'}</button>
+ ${editing?'<button class="btn ghost big" data-a="expCancel">Cancelar edición</button>':''}</div>
+ ${periodBar('gas')}<p class="mut" style="margin:-4px 0 10px">Periodo: <b>${esc(periodLabel('gas'))}</b></p>
+ <div class="kpis">${kpi('Gastos del periodo',fmt(eg.total),2)}${kpi('Energía',fmt(eg.energy),3)}${kpi('Registros',fnum(eg.count),1)}${kpi('Promedio',fmt(eg.count?eg.total/eg.count:0),5)}</div>
+ <div class="card"><h3>Totales por categoría</h3>
+ <div class="xcat">${cats.map(c=>`<div class="xc ${c.name==='Energía'?'hot':''}"><div class="t"><b>${c.name==='Energía'?'⚡ ':''}${esc(c.name)}</b><b>${fmt(c.v)}</b></div><span class="mut">${c.n} registro${c.n===1?'':'s'}${eg.total?' · '+pct(c.v/eg.total):''}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>Gastos registrados</h3>${list.length?`<div class="hist">${list.map(x=>`<div class="hi"><div><b>${esc(x.category)}</b> · ${fmt(x.amount)}<br><span class="mut">${fdate(x.date)} · ${esc(x.method)}${x.concept?' · '+esc(x.concept):''}</span></div><div class="row"><button class="btn sm" data-a="expEdit" data-id="${x.id}">✏️ Editar</button><button class="btn sm danger" data-a="expDel" data-id="${x.id}">Eliminar</button></div></div>`).join('')}</div>`:'<div class="empty">Aún no hay gastos en este periodo</div>'}</div>`}
+function vProveedores(){const db=S.db,py=S.py;if(!db.date)db.date=dayKey(new Date());if(!py.date)py.date=dayKey(new Date());if(!py.method)py.method='Efectivo';
+ const[a,b]=range('gas'),pays=paymentsIn(a,b).slice().sort((x,y)=>y.date.localeCompare(x.date)),pagos=pays.reduce((s,p)=>s+(+p.amount||0),0),deuda=pendingDebt();
+ const debts=(data.debts||[]).slice().sort((x,y)=>(debtOpen(y)-debtOpen(x))||y.date.localeCompare(x.date));
+ const open=debts.filter(debtOpen);
+ if(!py.debtId&&open[0])py.debtId=open[0].id;
+ const editing=!!db.id,editingPay=!!py.id;
+ const debtOpts=(editingPay?debts:open).map(d=>{let saldo=debtBal(d);if(editingPay&&py.debtId===d.id){const old=(d.payments||[]).find(p=>p.id===py.id);if(old)saldo+=+old.amount||0}return `<option value="${d.id}" ${py.debtId===d.id?'selected':''}>${esc(d.supplier)} · saldo ${fmt(saldo)}</option>`}).join('');
+ return `<h2>Deudas y pagos a proveedores</h2>
+ <p class="mut">Registra lo que debes y cada abono. El saldo pendiente se actualiza solo. Cuando llega a $0, la deuda queda <b>Pagada</b>. Estos pagos no cambian la ganancia bruta del inventario.</p>
+ <div class="kpis">${kpi('Saldo pendiente',fmt(deuda),2)}${kpi('Pagos del periodo',fmt(pagos),7)}${kpi('Deudas abiertas',fnum(open.length),3)}${kpi('Deudas pagadas',fnum(debts.length-open.length),4)}</div>
+ <div class="card"><h3>${editing?'Corregir deuda':'Nueva deuda con proveedor'}</h3>
+ <label>Proveedor<input id="db_supplier" data-i="db" value="${esc(db.supplier)}" placeholder="Ej. Distribuidora del Valle"></label>
+ <label>Concepto o factura<input id="db_concept" data-i="db" value="${esc(db.concept)}" placeholder="Ej. Factura 1842"></label>
+ <label>Valor total de la deuda ($)<input id="db_total" data-i="db" inputmode="numeric" value="${esc(db.total)}" placeholder="Ej. 350000"></label>
+ <label>Fecha<input id="db_date" data-i="db" type="date" value="${esc(db.date)}"></label>
+ <label>Nota (opcional)<input id="db_note" data-i="db" value="${esc(db.note)}" placeholder="Ej. Pago a 15 días"></label>
+ <button class="btn primary big" data-a="debtSave">${editing?'💾 Guardar deuda':'📌 Registrar deuda'}</button>
+ ${editing?'<button class="btn ghost big" data-a="debtCancel">Cancelar corrección</button>':''}</div>
+ <div class="card"><h3>${editingPay?'Corregir pago':'Abono o pago a una deuda'}</h3>
+ ${open.length||editingPay?`<label>Deuda<select id="py_debt" data-i="py">${debtOpts}</select></label>
+ <label>Valor pagado ($)<input id="py_amount" data-i="py" inputmode="numeric" value="${esc(py.amount)}" placeholder="Ej. 100000"></label>
+ <label>Fecha<input id="py_date" data-i="py" type="date" value="${esc(py.date)}"></label>
+ <label>Nota (opcional)<input id="py_note" data-i="py" value="${esc(py.note)}" placeholder="Ej. Abono parcial"></label>
+ <div class="seg"><button class="btn ${py.method==='Efectivo'?'primary':'ghost'}" data-a="payMethod" data-m="Efectivo">💵 Efectivo</button><button class="btn ${py.method==='Transferencia'?'primary':'ghost'}" data-a="payMethod" data-m="Transferencia">📲 Transferencia</button></div>
+ <button class="btn primary big" data-a="paySave">${editingPay?'💾 Guardar pago':'💵 Registrar pago'}</button>
+ ${editingPay?'<button class="btn ghost big" data-a="payCancel">Cancelar corrección</button>':''}`:'<div class="empty">No hay deudas pendientes para abonar</div>'}</div>
+ ${periodBar('gas')}<p class="mut" style="margin:-4px 0 10px">Pagos del periodo: <b>${esc(periodLabel('gas'))}</b></p>
+ <div class="card"><h3>Deudas registradas</h3>${debts.length?debts.map(d=>{const paid=debtPaid(d),bal=debtBal(d),st=bal<=0?'Pagada':'Pendiente';
+  return `<div class="debt ${bal<=0?'paid':''}"><div class="h"><div><b>${esc(d.supplier)}</b><br><span class="mut">${esc(d.concept||'Sin concepto')} · ${fdate(d.date)}${d.note?' · '+esc(d.note):''}</span></div><span class="badge ${bal<=0?'ok':'warn'}">${st}</span></div>
+  <div class="kv"><span>Valor inicial</span><span>${fmt(d.total)}</span></div>
+  <div class="kv"><span>Total abonado</span><span>${fmt(paid)}</span></div>
+  <div class="kv"><span>Saldo pendiente</span><span><b>${fmt(bal)}</b></span></div>
+  ${(d.payments||[]).length?`<div class="pays">${d.payments.slice().sort((x,y)=>y.date.localeCompare(x.date)).map(p=>`<div class="pay"><div><b>${fmt(p.amount)}</b> · ${esc(p.method)}<br><span class="mut">${fdate(p.date)}${p.note?' · '+esc(p.note):''}</span></div><div class="row"><button class="btn sm" data-a="payEdit" data-id="${p.id}" data-d="${d.id}">✏️</button><button class="btn sm danger" data-a="payDel" data-id="${p.id}" data-d="${d.id}">Eliminar</button></div></div>`).join('')}</div>`:'<p class="mut" style="margin:8px 0 0">Aún no hay pagos de esta deuda.</p>'}
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-a="debtEdit" data-id="${d.id}">✏️ Corregir deuda</button><button class="btn sm danger" data-a="debtDel" data-id="${d.id}">Eliminar deuda</button></div></div>`}).join(''):'<div class="empty">Aún no hay deudas con proveedores</div>'}</div>
+ <div class="card"><h3>Pagos del periodo</h3>${pays.length?`<div class="hist">${pays.map(p=>`<div class="hi"><div><b>${esc(p.supplier)}</b> · ${fmt(p.amount)}<br><span class="mut">${fdate(p.date)} · ${esc(p.method)}${p.note?' · '+esc(p.note):''}</span></div></div>`).join('')}</div>`:'<div class="empty">Sin pagos a proveedores en este periodo</div>'}</div>`}
 
 function vInventario(){const rows=data.products;
  return `<h2>Inventario</h2><div class="kpis"><div class="kpi"><span>Valor al costo</span><b>${fmt(invValue())}</b></div><div class="kpi c2"><span>Productos en alerta</span><b>${rows.filter(p=>status(p)[1]!=='ok').length}</b></div></div>
@@ -576,21 +699,24 @@ function vInventario(){const rows=data.products;
  </tbody><tfoot><tr><td>Total</td><td class="n">${rows.reduce((s,p)=>s+p.stock,0)}</td><td></td><td class="n">${fmt(invValue())}</td><td></td><td></td><td></td></tr></tfoot></table></div></div>
  <div class="row"><button class="btn ghost grow" data-a="csv" data-t="inv">⬇️ CSV de inventario</button><button class="btn primary grow" data-a="nav" data-t="compras">📦 Registrar compra</button></div>`}
 
-function vReportes(){const[a,b]=range('acc'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b);
+function vReportes(){const[a,b]=range('acc'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b),exps=expensesIn(a,b).slice().sort((x,y)=>y.date.localeCompare(x.date)),eg=aggExp(exps),neta=g.profit-eg.total,pagos=paySum(a,b),deuda=pendingDebt(),flujo=g.income-eg.total-pagos;
  const hist=data.sales.filter(s=>dayKey(s.date)>=a&&dayKey(s.date)<=b).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,100);
- const rowsP=Object.values(g.prod).sort((x,y)=>y.income-x.income),rowsT=Object.values(g.table).sort((x,y)=>y.s-x.s),rowsM=Object.values(g.method).sort((x,y)=>y.s-x.s);
+ const rowsP=Object.values(g.prod).sort((x,y)=>y.income-x.income),rowsT=Object.values(g.table).sort((x,y)=>y.s-x.s),rowsM=Object.values(g.method).sort((x,y)=>y.s-x.s),rowsE=expCatRows(eg);
  const sums=data.products.map(p=>{const bu=data.purchases.filter(c=>!c.voided&&c.pid===p.id),pu=bu.reduce((s,c)=>s+c.units,0),pk=bu.reduce((s,c)=>s+c.packs,0);
   let sold=0,prof=0;data.sales.filter(s=>!s.voided).forEach(s=>s.items.forEach(it=>{if(it.pid===p.id){sold+=it.qty;prof+=it.qty*(it.price-it.unitCost)}}));
   return{p,pu,pk,sold,prof}}).filter(x=>x.pu||x.sold);
  const tbl=(h,rows)=>rows.length?`<div class="tw"><table><thead><tr>${h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:noData;
  return `<h2>Contabilidad y reportes</h2>${periodBar('acc')}
- <div class="kpis">${kpi('Ventas',fmt(g.income),1)}${kpi('Costo de lo vendido',fmt(g.cost),2)}${kpi('Ganancia',fmt(g.profit),4)}${kpi('Margen',pct(g.margin),3)}</div>
+ <div class="kpis">${kpi('Ventas',fmt(g.income),1)}${kpi('Costo de lo vendido',fmt(g.cost),2)}${kpi('Ganancia bruta',fmt(g.profit),4)}${kpi('Gastos',fmt(eg.total),2)}${kpi('Ganancia neta operativa',fmt(neta),neta<0?2:4)}${kpi('Pagos a proveedores',fmt(pagos),7)}${kpi('Saldo pendiente a proveedores',fmt(deuda),2)}${kpi('Flujo de caja',fmt(flujo),flujo<0?2:5)}${kpi('Energía',fmt(eg.energy),3)}${kpi('Margen',pct(g.margin),3)}</div>
+ <p class="mut" style="margin:-6px 0 12px">Ganancia neta operativa = ganancia bruta − gastos. Flujo de caja = ventas − gastos − pagos a proveedores. Los pagos de deuda no se restan de la ganancia bruta.</p>
  <div class="card"><h3>Resumen por producto (todo el historial)</h3>${sums.length?sums.map(x=>`<div class="sum"><b>${esc(x.p.name)}</b>: compraste ${x.pu?`${fnum(x.pk)} ${esc(plabel(x.p.unitType,x.pk))} = ${fnum(x.pu)} unidades`:'0 unidades'}; vendidas <b>${fnum(x.sold)}</b>; quedan <b>${fnum(x.p.stock)}</b>; ganancia hasta ahora <b>${fmt(x.prof)}</b>.</div>`).join(''):'<div class="empty">Registra una compra para ver este resumen</div>'}</div>
  <div class="card"><h3>Unidades vendidas por producto</h3>${tbl(['Producto','Unidades','Ingreso','Costo','Ganancia','Margen'],rowsP.map(x=>[esc(x.name),fnum(x.units),fmt(x.income),fmt(x.cost),fmt(x.profit),pct(x.income?x.profit/x.income:0)]))}</div>
  <div class="grid2"><div class="card"><h3>Ventas por mesa</h3>${tbl(['Mesa','Cuentas','Ventas','Ganancia'],rowsT.map(x=>[esc(x.name),x.n,fmt(x.s),fmt(x.p)]))}</div>
  <div class="card"><h3>Ventas por método de pago</h3>${tbl(['Método','Cuentas','Ventas'],rowsM.map(x=>[esc(x.name),x.n,fmt(x.s)]))}</div></div>
  <div class="card"><h3>Historial de ventas</h3>${hist.length?`<div class="hist">${hist.map(s=>`<div class="hi ${s.voided?'void':''}"><div><b>#${s.no} · ${esc(s.table)}${s.customer?' · '+esc(s.customer):''}</b> <span class="badge">${esc(s.method)}</span><br><span class="mut">${fdate(s.date)}</span><br>${s.items.map(i=>i.qty+' × '+esc(i.name)).join(', ')}<br><b>${fmt(s.total)}</b> · ganancia ${fmt(s.total-s.cost)}</div>${s.voided?'<span class="badge bad">Anulada</span>':`<button class="btn sm danger" data-a="saleVoid" data-id="${s.id}">Anular</button>`}</div>`).join('')}</div>`:'<div class="empty">Sin ventas en este periodo</div>'}</div>
  <div class="card"><h3>Historial de compras del periodo</h3>${buys.length?`<div class="hist">${buys.map(c=>`<div class="hi"><div><b>${fnum(c.packs)} ${esc(plabel(c.unitType,c.packs))} de ${esc(c.name)}</b> = ${fnum(c.units)} u.<br><span class="mut">${fdate(c.date)} · ${fmt(c.totalCost)}</span></div></div>`).join('')}</div>`:'<div class="empty">Sin compras en este periodo</div>'}</div>
+ <div class="card"><h3>Gastos del periodo</h3>${tbl(['Categoría','Registros','Total'],rowsE.map(x=>[esc(x.name),fnum(x.n),fmt(x.v)]))}${exps.length?`<div class="hist" style="margin-top:10px">${exps.map(x=>`<div class="hi"><div><b>${esc(x.category)}</b> · ${fmt(x.amount)}<br><span class="mut">${fdate(x.date)} · ${esc(x.method)}${x.concept?' · '+esc(x.concept):''}</span></div></div>`).join('')}</div>`:'<div class="empty">Sin gastos en este periodo</div>'}</div>
+ <div class="card"><h3>Proveedores y deudas</h3>${(data.debts||[]).length?tbl(['Proveedor','Inicial','Abonado','Saldo','Estado'],(data.debts||[]).map(d=>[esc(d.supplier),fmt(d.total),fmt(debtPaid(d)),fmt(debtBal(d)),debtBal(d)<=0?'Pagada':'Pendiente'])): '<div class="empty">Sin deudas con proveedores</div>'}</div>
  <div class="row"><button class="btn primary grow" data-a="xlsx">📥 Excel de rendimiento</button><button class="btn ghost grow" data-a="csv" data-t="ventas">⬇️ CSV de ventas</button></div>`}
 
 
@@ -617,10 +743,10 @@ function goalsRead(){const products={};data.products.forEach(p=>{const qty=parse
 function vRespaldo(){return `<h2>Respaldo y ajustes</h2>
  <div class="alert">💡 Los datos se guardan <b>solo en este navegador y en este dispositivo</b>. Si cambias de celular, borras los datos del navegador o abres la app en otro equipo, no los verás. Haz un respaldo JSON seguido y guárdalo (por ejemplo, envíalo a tu WhatsApp o correo).</div>
  <div class="card"><h3>Respaldo completo (JSON)</h3><div class="row"><button class="btn primary grow" data-a="jsonExp">⬇️ Exportar respaldo</button><button class="btn ghost grow" data-a="jsonImp">⬆️ Importar respaldo</button></div></div>
- <div class="card"><h3>Para Excel</h3><div class="row"><button class="btn primary grow" data-a="xlsx">📥 Excel de rendimiento (.xlsx)</button></div><div class="row" style="margin-top:8px"><button class="btn ghost grow" data-a="csv" data-t="ventas">CSV ventas</button><button class="btn ghost grow" data-a="csv" data-t="inv">CSV inventario</button><button class="btn ghost grow" data-a="csv" data-t="compras">CSV compras</button></div></div>
+ <div class="card"><h3>Para Excel</h3><div class="row"><button class="btn primary grow" data-a="xlsx">📥 Excel de rendimiento (.xlsx)</button></div><div class="row" style="margin-top:8px"><button class="btn ghost grow" data-a="csv" data-t="ventas">CSV ventas</button><button class="btn ghost grow" data-a="csv" data-t="inv">CSV inventario</button><button class="btn ghost grow" data-a="csv" data-t="compras">CSV compras</button><button class="btn ghost grow" data-a="csv" data-t="gastos">CSV gastos</button></div></div>
  <div class="card"><h3>Ajustes</h3><label style="display:flex;gap:10px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="allowNo" data-i="allowNo" ${data.settings.allowNoStock?'checked':''} style="width:26px;min-height:26px"> Permitir vender aunque el stock registrado sea 0 (queda en negativo)</label></div>
  <div class="card">${goalsFormHTML(false)}</div>
- <div class="card"><h3>Borrar todo</h3><p class="mut">Borra productos, compras, ventas y mesas, y vuelve a los productos de ejemplo.</p><button class="btn danger big" data-a="reset" style="margin-top:0">🗑️ Borrar todos los datos</button></div>`}
+ <div class="card"><h3>Borrar todo</h3><p class="mut">Borra productos, compras, ventas, gastos, deudas y mesas, y vuelve a los productos de ejemplo.</p><button class="btn danger big" data-a="reset" style="margin-top:0">🗑️ Borrar todos los datos</button></div>`}
 
 /* ===== Cuenta de mesa ===== */
 function acctHTML(){const sh=S.sheet,id=sh.id,t=data.tables.find(x=>x.id===id),name=id==='barra'?'🍺 Barra · venta rápida':t.name;let a=acctOf(id);
@@ -646,7 +772,7 @@ function chgText(total){const r=S.sheet.recv===''?total:parseMoney(S.sheet.recv)
 function render(){
  $('#hdate').textContent=new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Pesos colombianos (COP)';
  $('#nav').innerHTML=TABS.map(([k,i,l])=>`<button class="${S.tab===k?'on':''}" data-a="nav" data-t="${k}"><span>${i}</span>${l}</button>`).join('');
- const v={inicio:vInicio,mesas:vMesas,productos:vProductos,compras:vCompras,inventario:vInventario,alertas:vAlertas,reportes:vReportes,respaldo:vRespaldo}[S.tab];
+ const v={inicio:vInicio,mesas:vMesas,productos:vProductos,compras:vCompras,gastos:vGastos,inventario:vInventario,alertas:vAlertas,reportes:vReportes,respaldo:vRespaldo}[S.tab];
  $('#main').innerHTML=v();if(S.tab==='compras')pdCalc();}
 function renderSheet(){const ov=$('#ov'),sh=$('#sheet');if(!S.sheet){ov.classList.remove('on');sh.innerHTML='';return}
  const st=sh.scrollTop;sh.innerHTML=S.sheet.type==='acct'?acctHTML():S.sheet.fn();ov.classList.add('on');sh.scrollTop=st;if(S.sheet.mount)S.sheet.mount()}
@@ -664,6 +790,8 @@ function exportCSV(t){let rows;
   data.sales.slice().sort((x,y)=>x.no-y.no).forEach(s=>s.items.forEach(i=>rows.push([s.no,fdate(s.date),s.table,s.customer||'',i.name,i.qty,i.price,i.qty*i.price,i.unitCost,i.qty*i.unitCost,i.qty*(i.price-i.unitCost),s.method,s.voided?'Anulada':'Válida'])))}
  else if(t==='compras'){rows=[['No','Fecha','Producto','Presentacion','Cantidad','Unidades por presentacion','Unidades','Costo total','Costo unitario','Estado']];
   data.purchases.forEach(c=>rows.push([c.no,fdate(c.date),c.name,c.unitType,c.packs,c.perPack,c.units,c.totalCost,c.units?c.totalCost/c.units:0,c.voided?'Anulada':'Válida']))}
+ else if(t==='gastos'){rows=[['No','Fecha','Categoria','Concepto','Metodo de pago','Valor']];
+  (data.expenses||[]).slice().sort((x,y)=>(x.no||0)-(y.no||0)).forEach(x=>rows.push([x.no,fdate(x.date),x.category,x.concept||'',x.method,x.amount]))}
  else{rows=[['Producto','Presentacion','Unidades por presentacion','Costo presentacion','Costo unitario','Precio venta','Ganancia unitaria','Unidades en stock','Equivale a','Valor al costo','Stock minimo','Estado']];
   data.products.forEach(p=>rows.push([p.name,p.unitType,p.perPack,hasCost(p)?p.packCost:'por definir',hasCost(p)?unitCost(p):'por definir',p.price,hasCost(p)?profitU(p):'por definir',p.stock,equiv(p),hasCost(p)?Math.max(0,p.stock)*unitCost(p):'por definir',p.minStock,status(p)[0]]))}
  dl(`BoraBora_${t==='inv'?'inventario':t}_${stamp()}.csv`,new Blob([csvOut(rows)],{type:'text/csv;charset=utf-8'}));toast('CSV descargado')}
@@ -689,17 +817,23 @@ function sheetXml(sh){let rows='';sh.rows.forEach((row,ri)=>{let cs='';row.forEa
  const cols=sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"${sh.first?' tabSelected="1"':''}>${sh.freeze?'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>':''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${rows}</sheetData></worksheet>`}
 const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="&quot;$&quot;\\ #,##0"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="yyyy\\-mm\\-dd\\ hh:mm"/><numFmt numFmtId="167" formatCode="#,##0"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0B3D4A"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F9D8A"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="3" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="167" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
-function buildWorkbook(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b),B=v=>({v,s:X.B});
+function buildWorkbook(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales),buys=buysIn(a,b),exps=expensesIn(a,b),eg=aggExp(exps),neta=g.profit-eg.total,pagos=paySum(a,b),deuda=pendingDebt(),flujo=g.income-eg.total-pagos,B=v=>({v,s:X.B});
  const sh=[];
  const buysSum=buys.reduce((s,x)=>s+x.totalCost,0),nc=data.products.filter(p=>!hasCost(p)).map(p=>p.name);
- const prn=prevRange('dash'),pg=prn?agg(salesIn(prn[0],prn[1])):null;
+ const prn=prevRange('dash'),pg=prn?agg(salesIn(prn[0],prn[1])):null,prevExp=prn?aggExp(expensesIn(prn[0],prn[1])):null,prevPay=prn?paySum(prn[0],prn[1]):null;
  const varCell=(cur,prev)=>{if(!prn)return'—';if(!(+prev)&&!(+cur))return'sin cambio';if(!(+prev))return'nuevo';return cP((cur-prev)/prev)};
  const tv=turnoverInfo(a,b,g),sd=stockDaysList(),metas=goalList();
  const resRows=[[{v:'Bora Bora Social Club — Rendimiento',s:X.T}],['Periodo',periodLabel('dash')],['Generado',cD(new Date().toISOString())],prn?['Comparado con',prn[2]+' ('+fday(prn[0])+(prn[0]!==prn[1]?' a '+fday(prn[1]):'')+')']:['Comparado con','—'],[],
   [cH('Concepto'),cH('Valor'),cH('Variación')],
   ['Ventas',cM(g.income),varCell(g.income,pg&&pg.income)],
   ['Costo de lo vendido',cM(g.cost),varCell(g.cost,pg&&pg.cost)],
-  [B('Ganancia'),{v:num2(g.profit),s:X.MB},varCell(g.profit,pg&&pg.profit)],
+  [B('Ganancia bruta'),{v:num2(g.profit),s:X.MB},varCell(g.profit,pg&&pg.profit)],
+  ['Gastos del periodo',cM(eg.total),varCell(eg.total,prevExp&&prevExp.total)],
+  ['Energía',cM(eg.energy),varCell(eg.energy,prevExp&&prevExp.energy)],
+  [B('Ganancia neta operativa'),{v:num2(neta),s:X.MB},varCell(neta,pg&&prevExp?pg.profit-prevExp.total:null)],
+  ['Pagos a proveedores del periodo',cM(pagos),varCell(pagos,prevPay)],
+  ['Deuda pendiente a proveedores',cM(deuda)],
+  [B('Flujo de caja'),{v:num2(flujo),s:X.MB},varCell(flujo,pg&&prevExp&&prevPay!=null?pg.income-prevExp.total-prevPay:null)],
   ['Margen',cP(g.margin),varCell(g.margin,pg&&pg.margin)],
   ['Unidades vendidas',cI(g.units),varCell(g.units,pg&&pg.units)],
   ['Cuentas cobradas',cI(g.count),varCell(g.count,pg&&pg.count)],
@@ -733,6 +867,23 @@ function buildWorkbook(){const[a,b]=range('dash'),sales=salesIn(a,b),g=agg(sales
  sh.push({name:'Por método de pago',cols:[22,10,15,12],freeze:1,rows:[[cH('Método'),cH('Cuentas'),cH('Ventas'),cH('% del total')]].concat(mt.map(x=>[x.name,cI(x.n),cM(x.s),cP(g.income?x.s/g.income:0)]))});
  sh.push({name:'Inventario',cols:[22,13,13,16,14,13,14,10,12,22,15,10,12],freeze:1,rows:[[cH('Producto'),cH('Presentación'),cH('Unidades por presentación'),cH('Costo por presentación'),cH('Costo unitario'),cH('Precio de venta'),cH('Ganancia por unidad'),cH('Margen'),cH('Unidades en stock'),cH('Equivale a'),cH('Valor al costo'),cH('Stock mínimo'),cH('Estado')]].concat(data.products.map(p=>[p.name,p.unitType,cI(p.perPack),hasCost(p)?cM(p.packCost):'por definir',hasCost(p)?cM(unitCost(p)):'por definir',cM(p.price),hasCost(p)?cM(profitU(p)):'por definir',hasCost(p)&&p.price?cP(profitU(p)/p.price):'por definir',cI(p.stock),equiv(p),hasCost(p)?cM(Math.max(0,p.stock)*unitCost(p)):'por definir',cI(p.minStock),status(p)[0]]),[[B('TOTAL'),'','','','','','','',{v:data.products.reduce((s,p)=>s+p.stock,0),s:X.IB},'',{v:num2(invValue()),s:X.MB}]])});
  sh.push({name:'Compras',cols:[7,17,22,13,10,13,10,15,15],freeze:1,rows:[[cH('No.'),cH('Fecha'),cH('Producto'),cH('Presentación'),cH('Cantidad'),cH('Unidades por presentación'),cH('Unidades'),cH('Costo total'),cH('Costo unitario')]].concat(buys.slice().sort((x,y)=>x.no-y.no).map(c=>[c.no,cD(c.date),c.name,c.unitType,cI(c.packs),cI(c.perPack),cI(c.units),cM(c.totalCost),cM(c.units?c.totalCost/c.units:0)]),[[B('TOTAL'),'','','','','',{v:buys.reduce((s,c)=>s+c.units,0),s:X.IB},{v:num2(buysSum),s:X.MB}]])});
+ {const catRows=expCatRows(eg),grows=[[cH('No.'),cH('Fecha'),cH('Categoría'),cH('Concepto'),cH('Método de pago'),cH('Valor')]];
+  exps.slice().sort((x,y)=>(x.no||0)-(y.no||0)).forEach(x=>grows.push([x.no,cD(x.date),x.category,x.concept||'',x.method,cM(x.amount)]));
+  if(!exps.length)grows.push(['Sin gastos en este periodo']);
+  grows.push([B('TOTAL'),'','','','',{v:num2(eg.total),s:X.MB}],[],[{v:'Resumen por categoría',s:X.T}],[cH('Categoría'),cH('Registros'),cH('Total'),cH('% del total')]);
+  catRows.forEach(c=>grows.push([c.name,cI(c.n),cM(c.v),cP(eg.total?c.v/eg.total:0)]));
+  grows.push([B('TOTAL'),{v:eg.count,s:X.IB},{v:num2(eg.total),s:X.MB},cP(eg.total?1:0)]);
+  sh.push({name:'Gastos',cols:[8,17,20,32,18,14],freeze:1,rows:grows});}
+ {const debts=data.debts||[],prows=[[cH('No.'),cH('Fecha'),cH('Proveedor'),cH('Concepto'),cH('Valor inicial'),cH('Total abonado'),cH('Saldo pendiente'),cH('Estado'),cH('Nota')]];
+  debts.slice().sort((x,y)=>(x.no||0)-(y.no||0)).forEach(d=>prows.push([d.no,cD(d.date),d.supplier,d.concept||'',cM(d.total),cM(debtPaid(d)),cM(debtBal(d)),debtBal(d)<=0?'Pagada':'Pendiente',d.note||'']));
+  if(!debts.length)prows.push(['Sin deudas con proveedores']);
+  prows.push([B('TOTAL'),'','','',{v:num2(debts.reduce((s,d)=>s+(+d.total||0),0)),s:X.MB},{v:num2(debts.reduce((s,d)=>s+debtPaid(d),0)),s:X.MB},{v:num2(deuda),s:X.MB}]);
+  prows.push([],[{v:'Detalle de pagos',s:X.T}],[cH('Deuda'),cH('Proveedor'),cH('Fecha'),cH('Método de pago'),cH('Valor'),cH('Nota')]);
+  let payN=0,payT=0;debts.forEach(d=>(d.payments||[]).slice().sort((x,y)=>x.date.localeCompare(y.date)).forEach(p=>{payN++;payT+=+p.amount||0;prows.push([d.no,d.supplier,cD(p.date),p.method,cM(p.amount),p.note||''])}));
+  if(!payN)prows.push(['Sin pagos registrados']);
+  else prows.push([B('TOTAL PAGOS'),'','','',{v:num2(payT),s:X.MB}]);
+  prows.push([],['Pagos del periodo del informe',cM(pagos)],['Saldo pendiente actual',cM(deuda)]);
+  sh.push({name:'Proveedores',cols:[8,17,24,28,16,16,16,12,24],freeze:1,rows:prows});}
  {const m=weeklyModel(),c=m.cfg,wins=m.wins.slice().reverse(),semTxt={bad:'Rojo',mid:'Amarillo',ok:'Verde',na:'Sin datos'};
  const mrows=[[cH('Producto')].concat(wins.map(w=>cH(wkLabel(w))),[cH('Media μ (u./semana)'),cH('Desviación σ'),cH('Modelo'),cH('Tendencia'),cH('Stock actual'),cH('Prob. de que alcance la próxima semana'),cH('Semáforo'),cH('Días de stock'),cH('Alertas')])];
  m.rows.forEach(r=>{const fl=[];if(m.top&&m.top.p.id===r.p.id)fl.push('Más vendido');if(m.bottom&&m.bottom.p.id===r.p.id)fl.push('Menos vendido');if(r.over)fl.push('Sobrestock');if(r.prelim)fl.push('Datos insuficientes (preliminar)');if(r.nodata)fl.push('Sin ventas registradas');
@@ -796,14 +947,88 @@ const A={
  buySave:()=>{const d=S.pd,p=prod(d.pid),n=parseMoney(d.packs);if(!p){toast('Elige un producto','warn');return}
   if(n<1){toast('Escribe cuántas '+plabel(p.unitType,2)+' compraste','warn');return}
   const units=n*p.perPack,tc=d.cost===''?n*p.packCost:parseMoney(d.cost),when=d.date?new Date(d.date):new Date();
+  const credit=!!d.credit,supplier=(d.supplier||'').trim();
+  if(credit&&!supplier){toast('Escribe el nombre del proveedor de la compra a crédito','warn');return}
+  if(credit&&tc<=0){toast('La compra a crédito necesita un costo total','warn');return}
   const upd=$('#pd_upd').checked;
-  data.purchases.push({id:uid(),no:++data.seq.buy,date:when.toISOString(),pid:p.id,name:p.name,unitType:p.unitType,packs:n,perPack:p.perPack,units,totalCost:tc,voided:false});
+  const buy={id:uid(),no:++data.seq.buy,date:when.toISOString(),pid:p.id,name:p.name,unitType:p.unitType,packs:n,perPack:p.perPack,units,totalCost:tc,voided:false,credit,supplier:credit?supplier:''};
+  data.purchases.push(buy);
   p.stock+=units;if(upd&&tc>0)p.packCost=Math.round(tc/n);
-  S.pd={pid:p.id,packs:'',cost:'',edited:false,date:''};save();render();toast(`✅ Compra registrada: +${fnum(units)} unidades de ${p.name} (${n} × ${p.perPack})`)},
+  if(credit){if(!Array.isArray(data.debts))data.debts=[];data.seq.debt=(+data.seq.debt||0)+1;
+   const debt={id:uid(),no:data.seq.debt,supplier,concept:'Compra #'+buy.no+' · '+p.name,note:'Creada desde Compras',total:tc,date:buy.date,purchaseId:buy.id,payments:[]};
+   data.debts.push(debt);buy.debtId=debt.id}
+  S.pd=emptyPd(p.id);save();render();toast(`✅ Compra registrada: +${fnum(units)} unidades de ${p.name} (${n} × ${p.perPack})${credit?' · deuda con '+supplier:''}`)},
+ expTpl:d=>{S.ex.cat=d.c;if(!S.ex.concept||EXP_TPL.some(t=>t.id===S.ex.concept))S.ex.concept=d.c==='Energía'?'Recibo de luz':d.c;render()},
+ expMethod:d=>{S.ex.method=d.m;render()},
+ expSave:()=>{const d=S.ex,amt=parseMoney(d.amount);if(!d.cat){toast('Elige una categoría de gasto','warn');return}
+  if(amt<=0){toast('Escribe el monto del gasto','warn');return}
+  const concept=(d.concept||'').trim()||d.cat,method=d.method==='Transferencia'?'Transferencia':'Efectivo';
+  if(d.id){const x=(data.expenses||[]).find(e=>e.id===d.id);if(!x){toast('Ese gasto ya no está','warn');S.ex=emptyEx();render();return}
+   x.category=d.cat;x.concept=concept;x.amount=amt;x.method=method;
+   if(dayKey(x.date)!==d.date)x.date=expDateIso(d.date);
+   S.ex=emptyEx();refresh();toast('✅ Gasto actualizado');return}
+  const iso=expDateIso(d.date);
+  if(!Array.isArray(data.expenses))data.expenses=[];
+  data.seq.exp=(+data.seq.exp||0)+1;
+  data.expenses.push({id:uid(),no:data.seq.exp,date:iso,category:d.cat,concept,amount:amt,method});
+  S.ex=emptyEx();refresh();toast(`✅ Gasto registrado: ${fmt(amt)}`)},
+ expEdit:d=>{const x=(data.expenses||[]).find(e=>e.id===d.id);if(!x)return;
+  S.ex={id:x.id,cat:x.category,concept:x.concept||'',amount:String(x.amount||''),method:x.method==='Transferencia'?'Transferencia':'Efectivo',date:dayKey(x.date)};
+  S.tab='gastos';render();window.scrollTo(0,0)},
+ expCancel:()=>{S.ex=emptyEx();render()},
+ expDel:async d=>{const x=(data.expenses||[]).find(e=>e.id===d.id);if(!x)return;
+  if(!await confirmBox(`¿Eliminar el gasto de ${x.category} por ${fmt(x.amount)}? Se recalcula la ganancia neta.`,{danger:true,ok:'Eliminar'}))return;
+  data.expenses=data.expenses.filter(e=>e.id!==d.id);if(S.ex.id===d.id)S.ex=emptyEx();refresh();toast('Gasto eliminado')},
+ gasView:d=>{S.gasView=d.v==='prov'?'prov':'gastos';render();window.scrollTo(0,0)},
+ provOpen:()=>{S.tab='gastos';S.gasView='prov';S.sheet=null;render();renderSheet();window.scrollTo(0,0)},
+ debtSave:async()=>{const d=S.db,total=parseMoney(d.total),supplier=(d.supplier||'').trim();
+  if(!supplier){toast('Escribe el nombre del proveedor','warn');return}
+  if(total<=0){toast('Escribe el valor total de la deuda','warn');return}
+  const concept=(d.concept||'').trim()||'Deuda con '+supplier,note=(d.note||'').trim();
+  if(d.id){const x=(data.debts||[]).find(e=>e.id===d.id);if(!x){toast('Esa deuda ya no está','warn');S.db=emptyDb();render();return}
+   if(total<debtPaid(x)){toast('El valor no puede ser menor que lo ya abonado ('+fmt(debtPaid(x))+')','warn');return}
+   if(!await confirmBox(`¿Guardar la corrección de la deuda de ${x.supplier}?`,{ok:'Guardar'}))return;
+   x.supplier=supplier;x.concept=concept;x.total=total;x.note=note;if(dayKey(x.date)!==d.date)x.date=expDateIso(d.date);
+   S.db=emptyDb();refresh();toast('✅ Deuda actualizada');return}
+  if(!Array.isArray(data.debts))data.debts=[];
+  data.seq.debt=(+data.seq.debt||0)+1;
+  const created={id:uid(),no:data.seq.debt,supplier,concept,note,total,date:expDateIso(d.date),payments:[]};
+  data.debts.push(created);S.py.debtId=created.id;
+  S.db=emptyDb();refresh();toast(`✅ Deuda registrada: ${fmt(total)}`)},
+ debtEdit:d=>{const x=(data.debts||[]).find(e=>e.id===d.id);if(!x)return;
+  S.db={id:x.id,supplier:x.supplier||'',concept:x.concept||'',total:String(x.total||''),note:x.note||'',date:dayKey(x.date)};
+  S.gasView='prov';S.tab='gastos';render();window.scrollTo(0,0)},
+ debtCancel:()=>{S.db=emptyDb();render()},
+ debtDel:async d=>{const x=(data.debts||[]).find(e=>e.id===d.id);if(!x)return;
+  if(!await confirmBox(`¿Eliminar la deuda de ${x.supplier} por ${fmt(x.total)}? También se borra su historial de pagos.`,{danger:true,ok:'Eliminar'}))return;
+  data.debts=data.debts.filter(e=>e.id!==d.id);if(S.db.id===d.id)S.db=emptyDb();if(S.py.debtId===d.id)S.py=emptyPy();refresh();toast('Deuda eliminada')},
+ payMethod:d=>{S.py.method=d.m;render()},
+ paySave:async()=>{const p=S.py,amt=parseMoney(p.amount),debt=(data.debts||[]).find(x=>x.id===p.debtId);
+  if(!debt){toast('Elige la deuda a la que vas a abonar','warn');return}
+  if(amt<=0){toast('Escribe el valor pagado','warn');return}
+  const method=p.method==='Transferencia'?'Transferencia':'Efectivo',note=(p.note||'').trim();
+  if(p.id){const old=(debt.payments||[]).find(x=>x.id===p.id);if(!old){toast('Ese pago ya no está','warn');S.py=emptyPy();render();return}
+   const others=debtPaid(debt)-(+old.amount||0);if(amt>debt.total-others){toast('El pago no puede superar el saldo de la deuda','warn');return}
+   if(!await confirmBox(`¿Guardar la corrección del pago a ${debt.supplier}?`,{ok:'Guardar'}))return;
+   old.amount=amt;old.method=method;old.note=note;if(dayKey(old.date)!==p.date)old.date=expDateIso(p.date);
+   S.py=emptyPy();refresh();toast(debtBal(debt)<=0?'✅ Pago actualizado · deuda pagada':'✅ Pago actualizado');return}
+  if(amt>debtBal(debt)){toast('El pago no puede superar el saldo pendiente ('+fmt(debtBal(debt))+')','warn');return}
+  if(!Array.isArray(debt.payments))debt.payments=[];
+  debt.payments.push({id:uid(),date:expDateIso(p.date),amount:amt,method,note});
+  S.py=emptyPy();refresh();toast(debtBal(debt)<=0?`✅ Deuda pagada: ${debt.supplier}`:`✅ Abono registrado: ${fmt(amt)} · saldo ${fmt(debtBal(debt))}`)},
+ payEdit:d=>{const debt=(data.debts||[]).find(x=>x.id===d.d),p=debt&&(debt.payments||[]).find(x=>x.id===d.id);if(!p)return;
+  S.py={id:p.id,debtId:debt.id,amount:String(p.amount||''),method:p.method==='Transferencia'?'Transferencia':'Efectivo',note:p.note||'',date:dayKey(p.date)};
+  S.gasView='prov';S.tab='gastos';render();window.scrollTo(0,0)},
+ payCancel:()=>{S.py=emptyPy();render()},
+ payDel:async d=>{const debt=(data.debts||[]).find(x=>x.id===d.d),p=debt&&(debt.payments||[]).find(x=>x.id===d.id);if(!p)return;
+  if(!await confirmBox(`¿Eliminar el pago de ${fmt(p.amount)} a ${debt.supplier}? El saldo pendiente se recalcula.`,{danger:true,ok:'Eliminar'}))return;
+  debt.payments=debt.payments.filter(x=>x.id!==p.id);if(S.py.id===p.id)S.py=emptyPy();refresh();toast('Pago eliminado')},
  buyVoid:async d=>{const c=data.purchases.find(x=>x.id===d.id),p=prod(c.pid);
   if(p&&p.stock<c.units){toast('No se puede anular: ya se vendió parte de esa compra (stock '+p.stock+')','warn');return}
   if(!await confirmBox(`¿Anular la compra de ${c.packs} ${plabel(c.unitType,c.packs)} de ${c.name}? Se restan ${c.units} unidades del stock.`,{danger:true,ok:'Anular'}))return;
-  c.voided=true;if(p)p.stock-=c.units;refresh()},
+  c.voided=true;if(p)p.stock-=c.units;
+  if(c.debtId){const debt=(data.debts||[]).find(x=>x.id===c.debtId);if(debt&&!(debt.payments||[]).length)data.debts=data.debts.filter(x=>x.id!==debt.id);else if(debt)toast('La compra se anuló, pero la deuda se conservó porque ya tiene pagos','warn')}
+  refresh()},
  adjOpen:d=>{const p=prod(d.id);openFn(()=>`<div class="sh-h"><h2>Ajustar stock</h2><button class="x" data-a="closeSheet">✕</button></div><p>${esc(p.name)}: el sistema dice <b>${p.stock}</b> unidades. Escribe las que contaste hoy.</p><label>Unidades contadas<input id="adj" inputmode="numeric" value="${p.stock}"></label><button class="btn primary big" data-a="adjSave" data-id="${p.id}">Guardar conteo</button>`)},
  adjSave:d=>{const p=prod(d.id),n=parseMoney($('#adj').value);data.adjusts.push({date:new Date().toISOString(),pid:p.id,name:p.name,from:p.stock,to:n});p.stock=n;S.sheet=null;refresh();toast('Stock ajustado')},
  saleVoid:async d=>{const s=data.sales.find(x=>x.id===d.id);if(!await confirmBox(`¿Anular la venta #${s.no} por ${fmt(s.total)}? Se devuelve el stock.`,{danger:true,ok:'Anular venta'}))return;
@@ -817,14 +1042,18 @@ const A={
  xlsx:()=>{try{dl(`BoraBora_Rendimiento_${stamp()}.xlsx`,buildWorkbook());toast('📥 Excel de rendimiento descargado')}catch(e){console.error(e);toast('No se pudo generar el Excel','warn')}},
  jsonExp:()=>{dl(`BoraBora_respaldo_${stamp()}.json`,new Blob([JSON.stringify({app:'BoraBoraSocialClub',version:1,exported:new Date().toISOString(),data},null,1)],{type:'application/json'}));toast('Respaldo descargado')},
  jsonImp:()=>{$('#fimp').value='';$('#fimp').click()},
- reset:async()=>{if(!await confirmBox('Se borrarán TODOS los productos, compras y ventas de este navegador. ¿Seguro?',{danger:true,ok:'Continuar'}))return;
+ reset:async()=>{if(!await confirmBox('Se borrarán TODOS los productos, compras, ventas, gastos y deudas de este navegador. ¿Seguro?',{danger:true,ok:'Continuar'}))return;
   if(!await confirmBox('Última confirmación: no se puede deshacer. Si no tienes un respaldo JSON, perderás todo.',{danger:true,ok:'Borrar todo',type:'BORRAR'}))return;
-  try{localStorage.removeItem(KEY)}catch(e){}data=defaults();S.pd={pid:'',packs:'',cost:'',edited:false,date:''};save();S.sheet=null;refresh();toast('Datos borrados')}
+  try{localStorage.removeItem(KEY)}catch(e){}data=defaults();S.pd=emptyPd();S.ex=emptyEx();S.db=emptyDb();S.py=emptyPy();S.gasView='gastos';save();S.sheet=null;refresh();toast('Datos borrados')}
 };
 const I={
  perd:el=>{S.per[el.dataset.k][el.dataset.f]=el.value;render()},
  pf:()=>{const t=$('#pf_type'),per=$('#pf_per');if(t.value==='unidad'){per.value='1';per.disabled=true}else{if(per.disabled){per.disabled=false;per.value=''}}pfCalc()},
- pd:el=>{const d=S.pd;if(el.id==='pd_pid'){d.pid=el.value;if(!d.edited)d.cost=''}else if(el.id==='pd_packs')d.packs=el.value;else if(el.id==='pd_cost'){d.cost=el.value;d.edited=el.value!==''}else if(el.id==='pd_date')d.date=el.value;
+ ex:el=>{const d=S.ex;if(el.id==='ex_cat'){d.cat=el.value;render()}else if(el.id==='ex_concept')d.concept=el.value;else if(el.id==='ex_amount')d.amount=el.value;else if(el.id==='ex_date')d.date=el.value},
+ db:el=>{const d=S.db;if(el.id==='db_supplier')d.supplier=el.value;else if(el.id==='db_concept')d.concept=el.value;else if(el.id==='db_total')d.total=el.value;else if(el.id==='db_note')d.note=el.value;else if(el.id==='db_date')d.date=el.value},
+ py:el=>{const d=S.py;if(el.id==='py_debt')d.debtId=el.value;else if(el.id==='py_amount')d.amount=el.value;else if(el.id==='py_note')d.note=el.value;else if(el.id==='py_date')d.date=el.value},
+ pdcred:el=>{S.pd.credit=el.checked;render();if(S.tab==='compras')pdCalc()},
+ pd:el=>{const d=S.pd;if(el.id==='pd_pid'){d.pid=el.value;if(!d.edited)d.cost=''}else if(el.id==='pd_packs')d.packs=el.value;else if(el.id==='pd_cost'){d.cost=el.value;d.edited=el.value!==''}else if(el.id==='pd_date')d.date=el.value;else if(el.id==='pd_sup')d.supplier=el.value;
   const p=prod(d.pid);if(!d.edited&&p&&p.packCost&&parseMoney(d.packs)){d.cost=String(parseMoney(d.packs)*p.packCost);$('#pd_cost').value=d.cost}else if(!d.edited){$('#pd_cost').value=''}
   pdCalc()},
  recv:el=>{S.sheet.recv=el.value;const a=acctOf(S.sheet.id);$('#chg').textContent=chgText(acctTotal(a))},
@@ -834,7 +1063,7 @@ const I={
  allowNo:el=>{data.settings.allowNoStock=el.checked;save();toast(el.checked?'Se permite vender sin stock':'Se bloquea vender sin stock')}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;if(el.tagName==='A')e.preventDefault();const f=A[el.dataset.a];if(f)f(el.dataset,el,e)});
-document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&['pf','pd','recv'].includes(el.dataset.i))I[el.dataset.i](el,e)});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&['pf','pd','recv','ex','db','py'].includes(el.dataset.i))I[el.dataset.i](el,e)});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-i]');if(el&&!['recv'].includes(el.dataset.i)&&I[el.dataset.i])I[el.dataset.i](el,e)});
 $('#fimp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{
  try{const o=JSON.parse(r.result),d=o&&o.data?o.data:o;if(!d||!Array.isArray(d.products)||!Array.isArray(d.sales))throw 0;
