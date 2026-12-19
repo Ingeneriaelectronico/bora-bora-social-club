@@ -1,6 +1,6 @@
 # Bora Bora Social Club
 
-Aplicación de inventario, mesas y contabilidad del bar Bora Bora Social Club.
+Aplicación de inventario, mesas, gastos y contabilidad del bar Bora Bora Social Club.
 
 Ábrela aquí: https://ingeneriaelectronico.github.io/bora-bora-social-club/
 
